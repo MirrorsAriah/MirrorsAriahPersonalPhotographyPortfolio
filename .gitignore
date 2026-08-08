@@ -24,3 +24,5 @@ pnpm-debug.log*
 # editor / agent local state
 .codex/
 .claude/
+
+public/images/uploads

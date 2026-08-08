@@ -79,16 +79,16 @@ export interface GiscusConfig {
  *  install the giscus app (https://github.com/apps/giscus), fill in the IDs
  *  from https://giscus.app, and set `enabled: true`. */
 export const GISCUS: GiscusConfig = {
-  enabled: false,
-  repo: '',
-  repoId: '',
+  enabled: true,
+  repo: 'MirrorsAriah/MirrorsAriahPersonalPhotographyPortfolio',
+  repoId: 'R_kgDOTxXhfA',
   category: 'Announcements',
-  categoryId: '',
+  categoryId: 'DIC_kwDOTxXhfM4DC8cj',
   mapping: 'pathname',
-  strict: true,
+  strict: false,
   reactionsEnabled: true,
   inputPosition: 'bottom',
-  lang: 'en',
+  lang: 'zh-CN',
   // Other options include `preferred_color_scheme`, `transparent_dark`,
   // `noborder_light`, `cobalt`, or a URL to your own theme CSS.
   lightTheme: 'light',

@@ -98,7 +98,7 @@ export const zh = {
   'work.eyebrow': '作品',
   'work.visit': '访问项目',
   'work.repository': '查看仓库',
-  'work.stackEyebrow': '技术栈',
+  'work.stackEyebrow': '标签',
 
   // 关于 —— 仅限分区标签；传记正文内容位于 about/index.astro 中。
   'about.title': '关于',
