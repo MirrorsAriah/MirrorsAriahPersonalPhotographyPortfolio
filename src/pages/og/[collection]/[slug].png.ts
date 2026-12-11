@@ -25,7 +25,7 @@ export const getStaticPaths = (async () => {
       props: {
         title: entry.data.title,
         description: entry.data.description,
-        kind: 'Blog',
+        kind: '快门札记',
       } satisfies OgProps,
     })),
     ...works.map((entry) => ({
@@ -33,7 +33,7 @@ export const getStaticPaths = (async () => {
       props: {
         title: entry.data.title,
         description: entry.data.description,
-        kind: 'Work',
+        kind: '摄影作品',
       } satisfies OgProps,
     })),
   ];
@@ -52,15 +52,11 @@ const COLOR = {
 const require = createRequire(import.meta.url);
 const font = (pkgPath: string) => readFile(require.resolve(pkgPath));
 
-// Latin subsets, to keep the build light. Satori draws any glyph these fonts
-// lack as an empty box, which is why the `kind` labels above stay Latin rather
-// than going through the UI dictionary — `SITE.locale = 'ja'` would otherwise
-// render them as tofu in every share image. Post titles in a non-Latin script
-// hit the same limit: install a face that covers them (e.g.
-// `@fontsource/noto-sans-jp`) and point the paths below at it.
-const [fraunces, publicSans] = await Promise.all([
+const [fraunces, publicSans, notoSansRegular, notoSansBold] = await Promise.all([
   font('@fontsource/fraunces/files/fraunces-latin-600-normal.woff'),
   font('@fontsource/public-sans/files/public-sans-latin-400-normal.woff'),
+  font('@reogrid/font-sc/NotoSansSC-Regular.ttf'),
+  font('@reogrid/font-sc/NotoSansSC-Bold.ttf'),
 ]);
 
 const truncate = (text: string, max: number) =>
@@ -79,7 +75,7 @@ export const GET: APIRoute<OgProps> = async ({ props }) => {
           display: 'flex',
           backgroundColor: COLOR.bg,
           padding: 40,
-          fontFamily: 'Public Sans',
+          fontFamily: 'Public Sans, Noto Sans SC',
         },
         children: {
           type: 'div',
@@ -112,7 +108,8 @@ export const GET: APIRoute<OgProps> = async ({ props }) => {
                       type: 'div',
                       props: {
                         style: {
-                          fontFamily: 'Fraunces',
+                          fontFamily: 'Fraunces, Noto Sans SC',
+                          fontWeight: 700,
                           fontSize: 30,
                           color: COLOR.text,
                         },
@@ -136,10 +133,10 @@ export const GET: APIRoute<OgProps> = async ({ props }) => {
                           gap: 14,
                           marginBottom: 28,
                           color: COLOR.accent,
-                          fontFamily: 'Fraunces',
+                          fontFamily: 'Fraunces, Noto Sans SC',
+                          fontWeight: 700,
                           fontSize: 24,
-                          textTransform: 'uppercase',
-                          letterSpacing: 4,
+                          letterSpacing: 3,
                         },
                         children: [
                           {
@@ -160,12 +157,13 @@ export const GET: APIRoute<OgProps> = async ({ props }) => {
                       type: 'div',
                       props: {
                         style: {
-                          fontFamily: 'Fraunces',
-                          fontSize: title.length > 55 ? 54 : 64,
-                          lineHeight: 1.15,
+                          fontFamily: 'Fraunces, Noto Sans SC',
+                          fontWeight: 700,
+                          fontSize: title.length > 26 ? 50 : 60,
+                          lineHeight: 1.2,
                           color: COLOR.text,
                         },
-                        children: truncate(title, 90),
+                        children: truncate(title, 60),
                       },
                     },
                   ],
@@ -175,11 +173,12 @@ export const GET: APIRoute<OgProps> = async ({ props }) => {
                 type: 'div',
                 props: {
                   style: {
+                    fontFamily: 'Public Sans, Noto Sans SC',
                     fontSize: 26,
-                    lineHeight: 1.4,
+                    lineHeight: 1.45,
                     color: COLOR.muted,
                   },
-                  children: truncate(description, 120),
+                  children: truncate(description, 90),
                 },
               },
             ],
@@ -193,6 +192,8 @@ export const GET: APIRoute<OgProps> = async ({ props }) => {
       fonts: [
         { name: 'Fraunces', data: fraunces, weight: 600, style: 'normal' },
         { name: 'Public Sans', data: publicSans, weight: 400, style: 'normal' },
+        { name: 'Noto Sans SC', data: notoSansRegular, weight: 400, style: 'normal' },
+        { name: 'Noto Sans SC', data: notoSansBold, weight: 700, style: 'normal' },
       ],
     },
   );

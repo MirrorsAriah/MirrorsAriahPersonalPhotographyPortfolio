@@ -44,6 +44,7 @@ export async function getStaticPaths() {
 
 const { entry, newer, older, related } = Astro.props;
 const { Content, headings, remarkPluginFrontmatter } = await render(entry);
+const h2Headings = headings.filter((heading) => heading.depth === 2);
 
 // JSON-LD needs absolute URLs — resolve against `site` (astro.config.mjs).
 const site = Astro.site ?? new URL(Astro.url.origin);
@@ -108,17 +109,21 @@ const schema = [
       }
     </header>
 
-    <div class="section article-layout">
-      <aside class="article-toc" aria-label={t('post.tocLabel')}>
-        <p class="eyebrow">{t('post.contentsEyebrow')}</p>
-        <nav>
-          {
-            headings
-              .filter((heading) => heading.depth === 2)
-              .map((heading) => <a href={`#${heading.slug}`}>{heading.text}</a>)
-          }
-        </nav>
-      </aside>
+    <div
+      class:list={['section article-layout', { 'article-layout--no-toc': h2Headings.length === 0 }]}
+    >
+      {
+        h2Headings.length > 0 && (
+          <aside class="article-toc" aria-label={t('post.tocLabel')}>
+            <p class="eyebrow">{t('post.contentsEyebrow')}</p>
+            <nav>
+              {h2Headings.map((heading) => (
+                <a href={`#${heading.slug}`}>{heading.text}</a>
+              ))}
+            </nav>
+          </aside>
+        )
+      }
       <div class="prose">
         <Content />
       </div>

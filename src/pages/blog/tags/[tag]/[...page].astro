@@ -19,10 +19,8 @@ export const getStaticPaths = (async ({ paginate }) => {
   });
 }) satisfies GetStaticPaths;
 
-type Props = InferGetStaticPropsType<typeof getStaticPaths>;
-
 const { tag } = Astro.params;
-const { page, otherTags } = Astro.props;
+const { page, otherTags } = Astro.props as InferGetStaticPropsType<typeof getStaticPaths>;
 const taggedPosts = page.data;
 
 const readingTimes = new Map(
@@ -52,7 +50,11 @@ const pageTitle =
       <p class="eyebrow">{t('tag.moreTagsEyebrow')}</p>
       <nav class="tag-cloud" aria-label={t('tag.otherTagsNavLabel')}>
         <a href={withBase('/blog/')}>{t('tag.allPosts')}</a>
-        {otherTags.map((item) => <a href={withBase(`/blog/tags/${item}/`)}>{item}</a>)}
+        {
+          otherTags.map((item) => (
+            <a href={withBase(`/blog/tags/${encodeURIComponent(item)}/`)}>{item}</a>
+          ))
+        }
       </nav>
     </div>
 

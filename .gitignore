@@ -24,5 +24,7 @@ pnpm-debug.log*
 # editor / agent local state
 .codex/
 .claude/
+.workbuddy/
 
-public/images/uploads
+# archives
+*.zip

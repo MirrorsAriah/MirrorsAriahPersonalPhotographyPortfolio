@@ -1,4 +1,4 @@
-88// Site-wide settings. Edit this file to rebrand the theme — every page,
+// Site-wide settings. Edit this file to rebrand the theme — every page,
 // the RSS feed, and Open Graph tags read from here.
 
 import type { UIKey } from './i18n/en';
@@ -6,20 +6,22 @@ import type { UIKey } from './i18n/en';
 export const SITE = {
   /** BCP 47 language tag. Picks the UI dictionary in `src/i18n/`, and sets
    *  `<html lang>`, date formatting, and the RSS feed language. Dictionaries
-   *  ship for `en` and `ja`; regional variants like `en-GB` reuse the base
-   *  language's strings while keeping their own date format. */
-  locale: 'zh',
+   *  ship for `en`, `ja`, and `zh`; regional variants like `zh-CN` reuse the
+   *  base language's strings while keeping their own date format. */
+  locale: 'zh-CN',
   /** Site name — used in the header brand, <title>, and og:site_name. */
   title: '梦地秘境',
   /** Default meta description for pages that don't set their own. */
-  description: 'MirrorsAriah 的个人作品集。',
+  description: '梦地秘境 — MirrorsAriah 的个人摄影作品集，记录无人之境、城市风光与胶片光影。',
   /** Description of the RSS feed at /rss.xml. */
-  rssDescription: 'MirrorsAriah 的笔记、文章和发布日志。',
+  rssDescription: '梦地秘境的摄影手记、影像随笔与日常札记。',
   /** Default social share image, relative to the site root (see public/). */
   ogImage: '/og.jpg',
   /** Post author, emitted in JSON-LD BlogPosting structured data.
    *  Leave empty ('') to omit the author field. */
   author: 'MirrorsAriah',
+  /** Contact email displayed across the Contact sections. */
+  contactEmail: 'mirrorsariah@gmail.com',
   /** Footer credit line. */
   footerText: '© 2026 MirrorsAriah. All rights reserved.',
 } as const;
@@ -39,7 +41,7 @@ export interface SocialLink {
  *  Add or remove entries here — no template edits needed. */
 export const SOCIAL_LINKS: readonly SocialLink[] = [
   { label: 'GitHub', href: 'https://github.com/MirrorsAriah', icon: 'github' },
-  { label: 'RSS feed', href: '/rss.xml', icon: 'rss' },
+  { label: 'RSS 订阅', href: '/rss.xml', icon: 'rss' },
 ];
 
 /** Giscus — GitHub Discussions-backed comments on blog posts.

@@ -1,17 +1,19 @@
 <!doctype html>
 <html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>内容管理 — 梦地秘境</title>
+  </head>
 
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>内容管理</title>
-</head>
-
-<body>
-  <!-- 先加载 Netlify Identity Widget -->
-  <script src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script>
-  <!-- 再加载 Decap CMS -->
-  <script src="https://unpkg.com/decap-cms@^3.0.0/dist/decap-cms.js"></script>
-</body>
-
+  <body>
+    <!-- 先加载 Netlify Identity Widget -->
+    <script src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script>
+    <!-- 再加载锁定版本与 SRI 校验的 Decap CMS -->
+    <script
+      src="https://cdn.jsdelivr.net/npm/decap-cms@3.19.0/dist/decap-cms.js"
+      integrity="sha384-MAdObDadoqoePDQvPhzv1agDE3KloGTIeks4xnidQUtcLLejonvqG0S6cAMuNa2D"
+      crossorigin="anonymous"
+    ></script>
+  </body>
 </html>

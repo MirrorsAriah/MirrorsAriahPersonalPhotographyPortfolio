@@ -4,7 +4,7 @@
 ---
 
 <script>
-  const IDLE_LABEL = 'Copy';
+  const IDLE_LABEL = '复制';
 
   // Runs right away (not on `astro:page-load`, which waits for window `load`)
   // and again after each view-transition swap brings in fresh `pre` elements.
@@ -23,7 +23,7 @@
       button.type = 'button';
       button.className = 'code-copy';
       button.textContent = IDLE_LABEL;
-      button.setAttribute('aria-label', 'Copy code to clipboard');
+      button.setAttribute('aria-label', '复制代码到剪贴板');
       button.setAttribute('data-pagefind-ignore', '');
       button.addEventListener('click', async () => {
         try {
@@ -31,7 +31,7 @@
         } catch {
           return;
         }
-        button.textContent = 'Copied';
+        button.textContent = '已复制';
         button.classList.add('is-copied');
         window.setTimeout(() => {
           button.textContent = IDLE_LABEL;

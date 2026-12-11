@@ -1,0 +1,77 @@
+---
+import { SITE, SOCIAL_LINKS } from '../consts';
+import { withBase } from '../lib/url';
+
+const contactSocials = SOCIAL_LINKS.filter((s) => s.icon !== 'rss' && s.icon !== 'email');
+---
+
+<section
+  id="contact"
+  class="py-24 md:py-32 px-6 md:px-12 relative overflow-hidden"
+  style="background:#1a1612;color:#faf8f5;"
+>
+  <div class="pf-contact-bg" style="color:rgba(250,248,245,.03);">DREAMLAND</div>
+  <div class="max-w-[1400px] mx-auto relative z-10">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-12">
+      <div class="lg:col-span-7">
+        <div class="text-xs tracking-[.3em] uppercase text-[var(--color-accent)] mb-6">
+          — Stay in touch
+        </div>
+        <h2 class="pf-serif text-5xl md:text-7xl lg:text-[5.5rem] leading-[.95]">
+          Found a quiet moment<br />
+          <span class="italic text-[var(--color-accent)]">worth sharing?</span>
+        </h2>
+        <a
+          href={`mailto:${SITE.contactEmail}`}
+          class="inline-flex items-center gap-4 mt-12 group no-sweep"
+        >
+          <span
+            class="w-16 h-16 rounded-full border border-[#faf8f5]/30 flex items-center justify-center group-hover:bg-[var(--color-accent)] group-hover:border-[var(--color-accent)] transition-colors"
+          >
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+            >
+              <path d="M5 12h14M13 5l7 7-7 7"></path>
+            </svg>
+          </span>
+          <span class="text-2xl md:text-3xl pf-serif">
+            {SITE.contactEmail}
+          </span>
+        </a>
+      </div>
+      <div class="lg:col-span-4 lg:col-start-9 grid grid-cols-2 gap-8 self-end">
+        {
+          contactSocials.map((s) => {
+            const isExternal = s.href.startsWith('http');
+            return (
+              <div>
+                <div class="text-[10px] tracking-[.25em] uppercase text-[#faf8f5]/40 mb-3">
+                  {s.label}
+                </div>
+                <a
+                  href={s.href.startsWith('/') ? withBase(s.href) : s.href}
+                  class="hover:text-[var(--color-accent)] transition-colors text-sm"
+                  target={isExternal ? '_blank' : undefined}
+                  rel={isExternal ? 'noopener noreferrer' : undefined}
+                >
+                  {s.href.replace(/^https?:\/\/[^/]+/, '')}
+                </a>
+              </div>
+            );
+          })
+        }
+        <div>
+          <div class="text-[10px] tracking-[.25em] uppercase text-[#faf8f5]/40 mb-3">Based in</div>
+          <p class="text-sm leading-relaxed text-[#faf8f5]">
+            Hainan, China<br />Open to photo walks &amp; chat
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
