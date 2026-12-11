@@ -12,6 +12,8 @@ const exifSchema = z
   .object({
     camera: z.string().optional(),
     lens: z.string().optional(),
+    filmStock: z.string().optional(),
+    format: z.string().optional(),
     focalLength: z.string().optional(),
     aperture: z.string().optional(),
     shutter: z.string().optional(),

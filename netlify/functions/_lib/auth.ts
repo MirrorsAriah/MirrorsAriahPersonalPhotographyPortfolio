@@ -218,6 +218,46 @@ export function getAllowedGithubUsers(): string[] {
     .filter(Boolean);
 }
 
+export function verifyApiKey(req: Request): boolean {
+  const expected = process.env.SITE_API_KEY?.trim();
+  if (!expected) return false;
+  const auth = req.headers.get('authorization')?.trim();
+  if (!auth) return false;
+  const match = auth.match(/^Bearer\s+(.+)$/i);
+  if (!match) return false;
+  return safeEqual(match[1].trim(), expected);
+}
+
+export type ApiAuthResult =
+  { ok: true; via: 'apiKey' | 'session' } | { ok: false; status: 401 | 403 | 429; error: string };
+
+export function authorizeApiRequest(
+  req: Request,
+  opts: { requireOriginForSession?: boolean } = {},
+): ApiAuthResult {
+  const authHeader = req.headers.get('authorization')?.trim();
+  if (authHeader) {
+    const ip = getClientIp(req);
+    if (isRateLimited(ip)) {
+      return { ok: false, status: 429, error: '失败次数过多，请 10 分钟后再试' };
+    }
+    if (verifyApiKey(req)) {
+      clearRateLimit(ip);
+      return { ok: true, via: 'apiKey' };
+    }
+    recordFailedAttempt(ip);
+    return { ok: false, status: 401, error: 'API 密钥无效或服务端未配置 SITE_API_KEY' };
+  }
+
+  if (opts.requireOriginForSession && !verifyOrigin(req)) {
+    return { ok: false, status: 403, error: '非法请求来源' };
+  }
+  if (!verifySession(req)) {
+    return { ok: false, status: 401, error: '未登录或会话已过期' };
+  }
+  return { ok: true, via: 'session' };
+}
+
 export function getAuthCapabilities(): AuthCapabilities {
   return {
     password: Boolean(process.env.ADMIN_PASSWORD?.trim()),

@@ -5,6 +5,8 @@ export type CompressionPreset = '2400' | '3200' | 'original';
 export interface ExtractedExif {
   camera?: string;
   lens?: string;
+  filmStock?: string;
+  format?: string;
   focalLength?: string;
   aperture?: string;
   shutter?: string;

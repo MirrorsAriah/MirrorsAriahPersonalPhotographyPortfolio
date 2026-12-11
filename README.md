@@ -33,17 +33,18 @@ npm run preview      # 本地预览构建产物（含站内搜索）
 
 工作台由 Netlify Functions（`netlify/functions/`）驱动，需在 Netlify 后台 **Site configuration → Environment variables** 配置以下环境变量后重新部署即可启用：
 
-| 变量名                       | 必填 | 说明                                                                                |
-| :--------------------------- | :--: | :---------------------------------------------------------------------------------- |
-| `GITHUB_TOKEN`               |  是  | GitHub Fine-grained PAT，仅需授予当前仓库 `Contents: Read and write` 权限           |
-| `SESSION_SECRET`             |  是  | 随机高强度密钥（建议 32 位以上），用于 HMAC-SHA256 签名登录会话 Cookie              |
-| `ADMIN_USERNAME`             |  否  | 账密登录用户名，默认 `MirrorsAriah`                                                 |
-| `ADMIN_PASSWORD`             | 选一 | 账密登录密码（设置后即开启账号密码登录）                                            |
-| `GITHUB_OAUTH_CLIENT_ID`     | 选一 | GitHub OAuth App 的 Client ID（设置后即开启 GitHub 登录）                           |
-| `GITHUB_OAUTH_CLIENT_SECRET` | 选一 | GitHub OAuth App 的 Client Secret                                                   |
-| `ALLOWED_GITHUB_USERS`       |  否  | 允许通过 GitHub OAuth 登录的用户名白名单（逗号分隔），默认 `MirrorsAriah`           |
-| `GITHUB_REPO`                |  否  | 目标仓库 `owner/repo`，默认 `MirrorsAriah/MirrorsAriahPersonalPhotographyPortfolio` |
-| `GITHUB_BRANCH`              |  否  | 目标分支，默认 `main`                                                               |
+| 变量名                       | 必填 | 说明                                                                                  |
+| :--------------------------- | :--: | :------------------------------------------------------------------------------------ |
+| `GITHUB_TOKEN`               |  是  | GitHub Fine-grained PAT，仅需授予当前仓库 `Contents: Read and write` 权限             |
+| `SESSION_SECRET`             |  是  | 随机高强度密钥（建议 32 位以上），用于 HMAC-SHA256 签名登录会话 Cookie                |
+| `ADMIN_USERNAME`             |  否  | 账密登录用户名，默认 `MirrorsAriah`                                                   |
+| `ADMIN_PASSWORD`             | 选一 | 账密登录密码（设置后即开启账号密码登录）                                              |
+| `GITHUB_OAUTH_CLIENT_ID`     | 选一 | GitHub OAuth App 的 Client ID（设置后即开启 GitHub 登录）                             |
+| `GITHUB_OAUTH_CLIENT_SECRET` | 选一 | GitHub OAuth App 的 Client Secret                                                     |
+| `ALLOWED_GITHUB_USERS`       |  否  | 允许通过 GitHub OAuth 登录的用户名白名单（逗号分隔），默认 `MirrorsAriah`             |
+| `SITE_API_KEY`               |  否  | 外部客户端直传密钥（如与「底片档案馆」联动时使用，通过 `Authorization: Bearer` 鉴权） |
+| `GITHUB_REPO`                |  否  | 目标仓库 `owner/repo`，默认 `MirrorsAriah/MirrorsAriahPersonalPhotographyPortfolio`   |
+| `GITHUB_BRANCH`              |  否  | 目标分支，默认 `main`                                                                 |
 
 若启用 GitHub 账号登录，请在 GitHub **Developer settings → OAuth Apps** 中新建应用，将 **Authorization callback URL** 设为：
 

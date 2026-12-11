@@ -19,6 +19,8 @@ const exifItems = [
   entry.data.location ? { label: '地点', value: entry.data.location } : null,
   exif?.camera ? { label: '机身', value: exif.camera } : null,
   exif?.lens ? { label: '镜头', value: exif.lens } : null,
+  exif?.filmStock ? { label: '胶卷', value: exif.filmStock } : null,
+  exif?.format ? { label: '画幅', value: exif.format } : null,
   exif?.focalLength ? { label: '焦段', value: exif.focalLength } : null,
   exif?.aperture ? { label: '光圈', value: exif.aperture } : null,
   exif?.shutter ? { label: '快门', value: exif.shutter } : null,

@@ -27,6 +27,8 @@ interface AuthStatus {
 interface WorkExif {
   camera?: string;
   lens?: string;
+  filmStock?: string;
+  format?: string;
   focalLength?: string;
   aperture?: string;
   shutter?: string;
@@ -273,6 +275,8 @@ export function initAdminStudio(): void {
     const result: WorkExif = {};
     if (exif.camera?.trim()) result.camera = exif.camera.trim();
     if (exif.lens?.trim()) result.lens = exif.lens.trim();
+    if (exif.filmStock?.trim()) result.filmStock = exif.filmStock.trim();
+    if (exif.format?.trim()) result.format = exif.format.trim();
     if (exif.focalLength?.trim()) result.focalLength = exif.focalLength.trim();
     if (exif.aperture?.trim()) result.aperture = exif.aperture.trim();
     if (exif.shutter?.trim()) result.shutter = exif.shutter.trim();
@@ -996,6 +1000,16 @@ export function initAdminStudio(): void {
                           <input type="text" class="adm-input" value="${esc(item.exif.lens || '')}" data-item-exif="lens" data-id="${esc(item.id)}" />
                         </div>
                       </div>
+                      <div class="adm-row-2">
+                        <div class="adm-field">
+                          <label>胶卷</label>
+                          <input type="text" class="adm-input" placeholder="如 Kodak Gold 200" value="${esc(item.exif.filmStock || '')}" data-item-exif="filmStock" data-id="${esc(item.id)}" />
+                        </div>
+                        <div class="adm-field">
+                          <label>画幅</label>
+                          <input type="text" class="adm-input" placeholder="如 135 / 120" value="${esc(item.exif.format || '')}" data-item-exif="format" data-id="${esc(item.id)}" />
+                        </div>
+                      </div>
                       <div class="adm-row-3">
                         <div class="adm-field">
                           <label>焦段</label>
@@ -1087,6 +1101,16 @@ export function initAdminStudio(): void {
                 <div class="adm-field">
                   <label>镜头</label>
                   <input type="text" class="adm-input" value="${esc(s.exif.lens || '')}" data-series-exif="lens" />
+                </div>
+              </div>
+              <div class="adm-row-2">
+                <div class="adm-field">
+                  <label>胶卷</label>
+                  <input type="text" class="adm-input" placeholder="如 Kodak Gold 200" value="${esc(s.exif.filmStock || '')}" data-series-exif="filmStock" />
+                </div>
+                <div class="adm-field">
+                  <label>画幅</label>
+                  <input type="text" class="adm-input" placeholder="如 135 / 120" value="${esc(s.exif.format || '')}" data-series-exif="format" />
                 </div>
               </div>
               <div class="adm-row-3">
@@ -1384,6 +1408,16 @@ export function initAdminStudio(): void {
                 <div class="adm-field">
                   <label>镜头</label>
                   <input type="text" class="adm-input" value="${esc(modal.exif.lens || '')}" data-modal-exif="lens" />
+                </div>
+              </div>
+              <div class="adm-row-2">
+                <div class="adm-field">
+                  <label>胶卷</label>
+                  <input type="text" class="adm-input" placeholder="如 Kodak Gold 200" value="${esc(modal.exif.filmStock || '')}" data-modal-exif="filmStock" />
+                </div>
+                <div class="adm-field">
+                  <label>画幅</label>
+                  <input type="text" class="adm-input" placeholder="如 135 / 120" value="${esc(modal.exif.format || '')}" data-modal-exif="format" />
                 </div>
               </div>
               <div class="adm-row-3">

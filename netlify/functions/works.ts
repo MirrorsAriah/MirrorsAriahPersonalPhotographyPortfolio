@@ -1,5 +1,5 @@
 import type { Config } from '@netlify/functions';
-import { jsonResponse, verifySession } from './_lib/auth';
+import { authorizeApiRequest, jsonResponse } from './_lib/auth';
 import { listWorksFromRepo } from './_lib/github';
 
 export const config: Config = {
@@ -10,8 +10,9 @@ export default async function handler(req: Request): Promise<Response> {
   if (req.method !== 'GET') {
     return jsonResponse({ error: 'Method Not Allowed' }, { status: 405 });
   }
-  if (!verifySession(req)) {
-    return jsonResponse({ error: '未登录或会话已过期' }, { status: 401 });
+  const auth = authorizeApiRequest(req);
+  if (!auth.ok) {
+    return jsonResponse({ error: auth.error }, { status: auth.status });
   }
 
   try {

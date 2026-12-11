@@ -1,5 +1,5 @@
 import type { Config } from '@netlify/functions';
-import { jsonResponse, verifyOrigin, verifySession } from './_lib/auth';
+import { authorizeApiRequest, jsonResponse } from './_lib/auth';
 import { serializeWorkMarkdown, type WorkData } from './_lib/frontmatter';
 import { commitAtomicChanges } from './_lib/github';
 import {
@@ -37,11 +37,9 @@ export default async function handler(req: Request): Promise<Response> {
   if (req.method !== 'POST') {
     return jsonResponse({ error: 'Method Not Allowed' }, { status: 405 });
   }
-  if (!verifyOrigin(req)) {
-    return jsonResponse({ error: '非法请求来源' }, { status: 403 });
-  }
-  if (!verifySession(req)) {
-    return jsonResponse({ error: '未登录或会话已过期' }, { status: 401 });
+  const auth = authorizeApiRequest(req, { requireOriginForSession: true });
+  if (!auth.ok) {
+    return jsonResponse({ error: auth.error }, { status: auth.status });
   }
 
   let body: PublishBody;
@@ -130,7 +128,15 @@ export default async function handler(req: Request): Promise<Response> {
       deletePaths,
     });
 
-    return jsonResponse({ ok: true, ...result });
+    const works = textFiles.map((file) => ({
+      path: file.path,
+      slug: file.path
+        .replace(/^src\/content\/works\//, '')
+        .replace(/\.mdx?$/i, '')
+        .toLowerCase(),
+    }));
+
+    return jsonResponse({ ok: true, ...result, works });
   } catch (err) {
     const message = err instanceof Error ? err.message : '提交至 GitHub 失败';
     return jsonResponse({ error: message }, { status: 400 });

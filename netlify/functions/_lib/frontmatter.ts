@@ -1,6 +1,8 @@
 export interface WorkExif {
   camera?: string;
   lens?: string;
+  filmStock?: string;
+  format?: string;
   focalLength?: string;
   aperture?: string;
   shutter?: string;
@@ -88,9 +90,20 @@ export function parseWorkMarkdown(raw: string): ParsedWorkFile {
     // exif 子字段：  camera: '...'
     const nestedMatch = line.match(/^\s{2,}([a-zA-Z0-9_]+):\s*(.*)$/);
     if (nestedMatch && currentKey === 'exif') {
-      const subKey = nestedMatch[1] as keyof WorkExif;
+      const subKeyRaw = nestedMatch[1];
       const subVal = unquoteScalar(nestedMatch[2]);
-      if (subVal) {
+      const allowedExifKeys = new Set([
+        'camera',
+        'lens',
+        'filmStock',
+        'format',
+        'focalLength',
+        'aperture',
+        'shutter',
+        'iso',
+      ]);
+      if (subVal && allowedExifKeys.has(subKeyRaw)) {
+        const subKey = subKeyRaw as keyof WorkExif;
         hasExif = true;
         if (subKey === 'iso') {
           const num = Number(subVal);
@@ -191,6 +204,8 @@ export function serializeWorkMarkdown(input: { data: WorkData; body?: string }):
     const exifEntries: [keyof WorkExif, string | number | undefined][] = [
       ['camera', data.exif.camera],
       ['lens', data.exif.lens],
+      ['filmStock', data.exif.filmStock],
+      ['format', data.exif.format],
       ['focalLength', data.exif.focalLength],
       ['aperture', data.exif.aperture],
       ['shutter', data.exif.shutter],
