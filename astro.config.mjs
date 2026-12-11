@@ -16,7 +16,7 @@ export default defineConfig({
   site: process.env.SITE_URL || process.env.URL || 'https://mirrorsariah.netlify.app',
 
   base: '/',
-  integrations: [mdx(), sitemap()],
+  integrations: [mdx(), sitemap({ filter: (page) => !page.includes('/admin/') })],
 
   markdown: {
     processor: unified({

@@ -234,6 +234,14 @@ const websiteSchema = {
                       loading="lazy"
                     />
                   )}
+                  {work.data.gallery.length > 0 && (
+                    <span
+                      class="pf-gallery-badge"
+                      aria-label={`组图共 ${1 + work.data.gallery.length} 张`}
+                    >
+                      {1 + work.data.gallery.length} 张
+                    </span>
+                  )}
                   <div class="pf-corner" aria-hidden="true">
                     <svg
                       width="14"

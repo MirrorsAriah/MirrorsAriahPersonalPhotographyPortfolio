@@ -28,7 +28,6 @@ const siteBase = Astro.site ?? new URL(Astro.url.origin);
 const canonicalURL = new URL(Astro.url.pathname, siteBase);
 const imageURL = image ? new URL(image, siteBase) : new URL(withBase(SITE.ogImage), siteBase);
 const fullTitle = title === siteName ? title : `${title} — ${siteName}`;
-const adminURL = withBase('/admin/');
 
 const currentPath = Astro.url.pathname;
 const isActive = (href: string) => {
@@ -69,11 +68,6 @@ const isActive = (href: string) => {
     {imageURL && <meta name="twitter:image" content={imageURL} />}
     <slot name="head" />
     <ClientRouter />
-    <script is:inline define:vars={{ adminURL }}>
-      if (/(?:invite|recovery|confirmation)_token=/.test(window.location.hash)) {
-        window.location.replace(adminURL + window.location.hash);
-      }
-    </script>
     <script is:inline>
       // Runs before paint on the initial load, and again on `astro:after-swap`
       // because the router resets `<html>` attributes during soft navigation.

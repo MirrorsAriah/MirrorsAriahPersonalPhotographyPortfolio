@@ -13,6 +13,20 @@ export async function getStaticPaths() {
 
 const { entry } = Astro.props;
 const { Content } = await render(entry);
+
+const exif = entry.data.exif;
+const exifItems = [
+  entry.data.location ? { label: '地点', value: entry.data.location } : null,
+  exif?.camera ? { label: '机身', value: exif.camera } : null,
+  exif?.lens ? { label: '镜头', value: exif.lens } : null,
+  exif?.focalLength ? { label: '焦段', value: exif.focalLength } : null,
+  exif?.aperture ? { label: '光圈', value: exif.aperture } : null,
+  exif?.shutter ? { label: '快门', value: exif.shutter } : null,
+  exif?.iso !== undefined && exif.iso !== '' ? { label: 'ISO', value: String(exif.iso) } : null,
+].filter((item): item is { label: string; value: string } => item !== null);
+
+const gallery = entry.data.gallery ?? [];
+const totalPhotos = (entry.data.thumbnail ? 1 : 0) + gallery.length;
 ---
 
 <BaseLayout
@@ -25,25 +39,72 @@ const { Content } = await render(entry);
     <header class="page-head section article-head">
       <p class="eyebrow">{t('work.eyebrow')}</p>
       <h1>{entry.data.title}</h1>
-      <p class="lead">{entry.data.description}</p>
+      {entry.data.description && <p class="lead">{entry.data.description}</p>}
       <div class="entry-meta">
         <time datetime={entry.data.publishDate.toISOString()}
           >{formatDate(entry.data.publishDate)}</time
         >
-        <span>{entry.data.tech.join(' / ')}</span>
+        {entry.data.tech.length > 0 && <span>{entry.data.tech.join(' / ')}</span>}
+        {gallery.length > 0 && <span>组图 · {totalPhotos} 张</span>}
       </div>
       {
         entry.data.thumbnail && (
-          <Image
-            class="article-image"
-            src={entry.data.thumbnail}
-            alt={entry.data.title}
-            widths={[720, 1040, 1400]}
-            sizes="(min-width: 900px) 72rem, 100vw"
-          />
+          <button
+            type="button"
+            class="article-image-trigger"
+            data-work-lb-item
+            data-caption={`${entry.data.title}${gallery.length > 0 ? ' · 封面' : ''}`}
+            aria-label={`放大查看：${entry.data.title}`}
+          >
+            <Image
+              class="article-image"
+              src={entry.data.thumbnail}
+              alt={entry.data.title}
+              widths={[720, 1040, 1600]}
+              sizes="(min-width: 900px) 72rem, 100vw"
+            />
+          </button>
+        )
+      }
+      {
+        exifItems.length > 0 && (
+          <dl class="work-exif-bar" aria-label="拍摄参数" data-pagefind-ignore>
+            {exifItems.map((item) => (
+              <div class="work-exif-item">
+                <dt>{item.label}</dt>
+                <dd>{item.value}</dd>
+              </div>
+            ))}
+          </dl>
         )
       }
     </header>
+
+    {
+      gallery.length > 0 && (
+        <section class="section work-gallery-section" aria-label="组图画廊">
+          <div class="work-gallery-grid">
+            {gallery.map((photo, idx) => (
+              <button
+                type="button"
+                class="work-gallery-item"
+                data-work-lb-item
+                data-caption={`${entry.data.title} · ${String(idx + 2).padStart(2, '0')} / ${String(totalPhotos).padStart(2, '0')}`}
+                aria-label={`查看大图 ${idx + 2}`}
+              >
+                <Image
+                  src={photo}
+                  alt={`${entry.data.title} - 图 ${idx + 2}`}
+                  widths={[640, 1040, 1500]}
+                  sizes="(min-width: 760px) 46vw, 100vw"
+                  loading="lazy"
+                />
+              </button>
+            ))}
+          </div>
+        </section>
+      )
+    }
 
     <div class="section article-layout">
       <aside class="article-toc">
@@ -59,4 +120,160 @@ const { Content } = await render(entry);
   </article>
 
   <ContactSection />
+
+  {
+    totalPhotos > 0 && (
+      <div
+        class="pf-lightbox"
+        id="work-lightbox"
+        role="dialog"
+        aria-modal="true"
+        aria-label="作品画廊灯箱"
+      >
+        <div class="pf-lb-counter" id="work-lb-counter">
+          01 / 01
+        </div>
+        <button class="pf-lb-btn pf-lb-close" id="work-lb-close" type="button" aria-label="关闭">
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+          >
+            <path d="M18 6L6 18M6 6l12 12" />
+          </svg>
+        </button>
+        {totalPhotos > 1 && (
+          <>
+            <button
+              class="pf-lb-btn pf-lb-prev"
+              id="work-lb-prev"
+              type="button"
+              aria-label="上一张"
+            >
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+              >
+                <path d="M15 18l-6-6 6-6" />
+              </svg>
+            </button>
+            <button
+              class="pf-lb-btn pf-lb-next"
+              id="work-lb-next"
+              type="button"
+              aria-label="下一张"
+            >
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+              >
+                <path d="M9 18l6-6-6-6" />
+              </svg>
+            </button>
+          </>
+        )}
+        <div class="pf-lightbox-content">
+          <img id="work-lb-img" src="" alt="" />
+          <div class="pf-lightbox-meta">
+            <div class="pf-serif text-xl md:text-2xl" id="work-lb-caption" />
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  <script>
+    let cleanupWorkLightbox: (() => void) | null = null;
+
+    document.addEventListener('astro:before-swap', () => {
+      cleanupWorkLightbox?.();
+      cleanupWorkLightbox = null;
+    });
+
+    document.addEventListener('astro:page-load', () => {
+      cleanupWorkLightbox?.();
+      cleanupWorkLightbox = null;
+
+      const items = Array.from(document.querySelectorAll<HTMLElement>('[data-work-lb-item]'));
+      const box = document.getElementById('work-lightbox');
+      if (!items.length || !box) return;
+
+      const controller = new AbortController();
+      const { signal } = controller;
+      const lbImg = document.getElementById('work-lb-img') as HTMLImageElement | null;
+      const lbCounter = document.getElementById('work-lb-counter');
+      const lbCaption = document.getElementById('work-lb-caption');
+      let curIdx = 0;
+
+      const update = () => {
+        const trigger = items[curIdx];
+        const img = trigger.querySelector<HTMLImageElement>('img');
+        if (lbImg && img) {
+          lbImg.src = img.currentSrc || img.src;
+          lbImg.alt = img.alt || '';
+        }
+        if (lbCaption) lbCaption.textContent = trigger.dataset.caption || '';
+        if (lbCounter) {
+          lbCounter.textContent = `${String(curIdx + 1).padStart(2, '0')} / ${String(items.length).padStart(2, '0')}`;
+        }
+      };
+
+      const open = (idx: number) => {
+        curIdx = idx;
+        update();
+        box.classList.add('active');
+        document.body.style.overflow = 'hidden';
+      };
+
+      const close = () => {
+        box.classList.remove('active');
+        document.body.style.overflow = '';
+      };
+
+      const nav = (delta: number) => {
+        curIdx = (curIdx + delta + items.length) % items.length;
+        update();
+      };
+
+      items.forEach((item, idx) => {
+        item.addEventListener('click', () => open(idx), { signal });
+      });
+      document.getElementById('work-lb-close')?.addEventListener('click', close, { signal });
+      document.getElementById('work-lb-prev')?.addEventListener('click', () => nav(-1), { signal });
+      document.getElementById('work-lb-next')?.addEventListener('click', () => nav(1), { signal });
+      box.addEventListener(
+        'click',
+        (e) => {
+          if (e.target === box) close();
+        },
+        { signal },
+      );
+      document.addEventListener(
+        'keydown',
+        (e) => {
+          if (!box.classList.contains('active')) return;
+          if (e.key === 'Escape') close();
+          if (items.length > 1 && e.key === 'ArrowLeft') nav(-1);
+          if (items.length > 1 && e.key === 'ArrowRight') nav(1);
+        },
+        { signal },
+      );
+
+      cleanupWorkLightbox = () => {
+        controller.abort();
+        document.body.style.overflow = '';
+      };
+    });
+  </script>
 </BaseLayout>

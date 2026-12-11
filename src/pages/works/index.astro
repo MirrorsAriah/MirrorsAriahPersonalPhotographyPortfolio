@@ -46,6 +46,9 @@ const works = sortWorks(await getCollection('works'));
                   sizes="(max-width: 760px) 100vw, 50vw"
                   loading="lazy"
                 />
+                {work.data.gallery.length > 0 && (
+                  <span class="work-card-badge">{1 + work.data.gallery.length} 张</span>
+                )}
               </a>
             )}
             <div class="work-card-body">

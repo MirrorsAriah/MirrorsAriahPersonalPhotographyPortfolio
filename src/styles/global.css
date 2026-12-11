@@ -606,11 +606,26 @@
 }
 
 .work-card-media {
+  position: relative;
   display: block;
   aspect-ratio: 3 / 2;
   overflow: hidden;
   border-bottom: var(--hairline);
   background: var(--color-soft);
+}
+
+.work-card-badge {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  padding: 0.22rem 0.65rem;
+  border-radius: 9999px;
+  background: rgba(20, 15, 10, 0.72);
+  color: #faf8f5;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+  backdrop-filter: blur(8px);
 }
 
 .work-card-media img {
@@ -714,12 +729,98 @@
   background: var(--color-surface);
 }
 
+.article-image-trigger {
+  display: block;
+  width: 100%;
+  margin-top: calc(var(--baseline) * 2);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: zoom-in;
+}
+
 .article-image {
   display: block;
   width: 100%;
   height: auto;
   margin-top: calc(var(--baseline) * 2);
   border: var(--hairline);
+}
+
+.article-image-trigger .article-image {
+  margin-top: 0;
+}
+
+.work-exif-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 2rem;
+  margin: calc(var(--baseline) * 1.25) 0 0;
+  padding: 1rem 1.25rem;
+  border: var(--hairline);
+  border-radius: 6px;
+  background: var(--color-surface);
+}
+
+.work-exif-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.work-exif-item dt {
+  color: var(--color-muted);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.work-exif-item dd {
+  margin: 0;
+  color: var(--color-text);
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+}
+
+.work-gallery-section {
+  padding-block-end: 0;
+}
+
+.work-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.work-gallery-item {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: var(--hairline);
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--color-soft);
+  cursor: zoom-in;
+}
+
+.work-gallery-item img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.work-gallery-item:hover img {
+  transform: scale(1.03);
+}
+
+@media (max-width: 760px) {
+  .work-gallery-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 .post-nav-section {

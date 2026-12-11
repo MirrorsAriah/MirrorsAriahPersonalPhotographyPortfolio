@@ -8,6 +8,17 @@ const optionalUrl = z
   .optional()
   .transform((value) => (value ? value : undefined));
 
+const exifSchema = z
+  .object({
+    camera: z.string().optional(),
+    lens: z.string().optional(),
+    focalLength: z.string().optional(),
+    aperture: z.string().optional(),
+    shutter: z.string().optional(),
+    iso: z.union([z.number(), z.string()]).optional(),
+  })
+  .optional();
+
 // Astro 7 Content Layer API: each collection declares a `loader`.
 // Authors add Markdown/MDX files under the `base` directories below.
 const works = defineCollection({
@@ -20,6 +31,9 @@ const works = defineCollection({
       link: optionalUrl,
       repo: optionalUrl,
       thumbnail: image().optional(),
+      gallery: z.array(image()).default([]),
+      location: z.string().optional(),
+      exif: exifSchema,
       order: z.number().optional(),
       publishDate: z.coerce.date(),
     }),

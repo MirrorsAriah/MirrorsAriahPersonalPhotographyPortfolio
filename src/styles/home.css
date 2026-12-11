@@ -306,6 +306,21 @@
   transform: scale(1.06);
   filter: brightness(0.55);
 }
+.pf-gallery-badge {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  z-index: 2;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(20, 15, 10, 0.68);
+  color: #faf8f5;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  backdrop-filter: blur(8px);
+}
 .pf-card .pf-info {
   position: absolute;
   inset: 0;
