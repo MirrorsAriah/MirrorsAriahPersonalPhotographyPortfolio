@@ -113,7 +113,11 @@ const allowVisitorSwitch = appearance.allowVisitorSwitch;
           }
         </nav>
         <div class="header-controls">
-          {allowVisitorSwitch && <StyleSwitcher defaultStyle={defaultStyle} />}
+          {
+            allowVisitorSwitch && (
+              <StyleSwitcher defaultStyle={defaultStyle} allowVisitorSwitch={allowVisitorSwitch} />
+            )
+          }
           <button
             class="theme-toggle"
             type="button"

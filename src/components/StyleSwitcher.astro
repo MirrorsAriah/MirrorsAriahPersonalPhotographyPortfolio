@@ -1,17 +1,24 @@
 ---
 import { SITE_TEMPLATES, type SiteTemplateId } from '../config/templates';
 import { t } from '../i18n';
+import { withBase } from '../lib/url';
 
 interface Props {
   defaultStyle: SiteTemplateId;
+  allowVisitorSwitch?: boolean;
 }
 
-const { defaultStyle } = Astro.props;
+const { defaultStyle, allowVisitorSwitch = true } = Astro.props;
 const defaultMeta = SITE_TEMPLATES.find((item) => item.id === defaultStyle) ?? SITE_TEMPLATES[0];
 const templateCount: number = SITE_TEMPLATES.length;
+const adminUrl = withBase('/admin/');
 ---
 
-<div class="style-switcher" data-style-switcher>
+<div
+  class="style-switcher"
+  data-style-switcher
+  data-allow-visitor-switch={allowVisitorSwitch ? 'true' : 'false'}
+>
   <button
     class="style-switcher-btn"
     type="button"
@@ -49,34 +56,98 @@ const templateCount: number = SITE_TEMPLATES.length;
   >
     <div class="style-switcher-head">
       <span>前端风格模板</span>
-      <button type="button" class="style-switcher-reset" data-style-reset hidden>恢复默认</button>
+      <span class="style-switcher-head-acts">
+        <button type="button" class="style-switcher-setdef" data-style-set-default hidden>
+          设为默认
+        </button>
+        <button type="button" class="style-switcher-reset" data-style-reset hidden>恢复默认</button>
+      </span>
     </div>
+
+    <div class="style-switcher-status" role="status" aria-live="polite" data-style-status hidden>
+    </div>
+
+    <form class="style-switcher-auth" data-style-auth hidden>
+      <div class="style-auth-title" data-style-auth-title>设为全站默认模板</div>
+      <p class="style-auth-hint">输入站长密码同步为全站默认，或仅保存为当前浏览器默认。</p>
+      <div class="style-auth-fields">
+        <input
+          type="text"
+          name="username"
+          class="style-auth-input"
+          value="MirrorsAriah"
+          placeholder="管理员账号"
+          autocomplete="username"
+          required
+        />
+        <input
+          type="password"
+          name="password"
+          class="style-auth-input"
+          placeholder="站长管理密码"
+          autocomplete="current-password"
+          required
+        />
+      </div>
+      <div class="style-auth-actions">
+        <button type="submit" class="style-auth-submit" data-style-auth-submit>
+          登录并同步全站
+        </button>
+        <button type="button" class="style-auth-secondary" data-style-local-default>
+          仅设为本机默认
+        </button>
+      </div>
+      <div class="style-auth-links">
+        <a href={adminUrl} class="style-auth-link">去后台 GitHub 登录 ↗</a>
+        <button type="button" class="style-auth-cancel" data-style-auth-cancel>取消</button>
+      </div>
+    </form>
 
     <div class="style-switcher-list">
       {
         SITE_TEMPLATES.map((tpl) => {
           const isDefault = tpl.id === defaultStyle;
           return (
-            <button
-              type="button"
-              role="menuitemradio"
-              aria-checked={isDefault ? 'true' : 'false'}
-              class:list={['style-option', { 'is-active': isDefault }]}
-              data-style-option={tpl.id}
+            <div
+              class:list={['style-option-item', { 'is-active': isDefault }]}
+              data-style-row={tpl.id}
             >
-              <span class="style-option-top">
-                <span class="style-option-swatches" aria-hidden="true">
-                  {tpl.swatches.map((color) => (
-                    <span class="style-swatch" style={`background:${color}`} />
-                  ))}
+              <button
+                type="button"
+                role="menuitemradio"
+                aria-checked={isDefault ? 'true' : 'false'}
+                class:list={['style-option', { 'is-active': isDefault }]}
+                data-style-option={tpl.id}
+              >
+                <span class="style-option-top">
+                  <span class="style-option-swatches" aria-hidden="true">
+                    {tpl.swatches.map((color) => (
+                      <span class="style-swatch" style={`background:${color}`} />
+                    ))}
+                  </span>
+                  <span class="style-option-name">{tpl.name}</span>
+                  <span class="style-option-en">{tpl.englishName}</span>
+                  <span
+                    class="style-option-default"
+                    data-style-default-badge={tpl.id}
+                    hidden={!isDefault}
+                  >
+                    默认
+                  </span>
                 </span>
-                <span class="style-option-name">{tpl.name}</span>
-                <span class="style-option-en">{tpl.englishName}</span>
-                {isDefault && <span class="style-option-default">默认</span>}
-              </span>
-              <span class="style-option-desc">{tpl.description}</span>
-              <span class="style-option-meta">{tpl.layoutBadge}</span>
-            </button>
+                <span class="style-option-desc">{tpl.description}</span>
+                <span class="style-option-meta">{tpl.layoutBadge}</span>
+              </button>
+              <button
+                type="button"
+                class="style-option-mkdef"
+                data-style-make-default={tpl.id}
+                hidden={isDefault}
+                aria-label={`将「${tpl.name}」设为默认模板`}
+              >
+                设为默认
+              </button>
+            </div>
           );
         })
       }
@@ -86,7 +157,7 @@ const templateCount: number = SITE_TEMPLATES.length;
       {
         templateCount === 1
           ? '热切换引擎已就绪 · 后续新增模板将自动出现在此处'
-          : `共 ${templateCount} 套风格模板 · 即时热切换`
+          : `共 ${templateCount} 套风格模板 · 支持即时切换与设为默认`
       }
     </div>
   </div>

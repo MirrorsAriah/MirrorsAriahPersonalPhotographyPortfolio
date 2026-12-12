@@ -282,6 +282,27 @@
   color: var(--color-on-accent);
 }
 
+:root[data-style='swiss-grid'] .style-switcher-setdef,
+:root[data-style='swiss-grid'] .style-option-mkdef,
+:root[data-style='swiss-grid'] .style-switcher-status,
+:root[data-style='swiss-grid'] .style-switcher-auth,
+:root[data-style='swiss-grid'] .style-auth-input,
+:root[data-style='swiss-grid'] .style-auth-submit,
+:root[data-style='swiss-grid'] .style-auth-secondary {
+  border-radius: 0;
+}
+
+:root[data-style='swiss-grid'] .style-option-item.is-active .style-option-mkdef {
+  border-color: #111111;
+  background: #111111;
+  color: #ffd500;
+}
+
+:root[data-style='swiss-grid'] .style-option-item.is-active .style-option-mkdef:hover {
+  background: #ffffff;
+  color: #111111;
+}
+
 /* ===== 5. 首页 Hero：海报式分栏 + 规格表 ===== */
 :root[data-style='swiss-grid'] .home {
   font-family: var(--font-body);

@@ -17,7 +17,34 @@ const preferredThemes = Object.fromEntries(
   // because the router resets `<html>` attributes during soft navigation.
   (() => {
     const applyAppearance = () => {
-      let resolvedStyle = defaultStyle;
+      let resolvedDefault = defaultStyle;
+      try {
+        const storedDef = localStorage.getItem('site-style-default')?.trim();
+        if (storedDef && validStyleIds.includes(storedDef)) {
+          let staleSync = false;
+          const rawMeta = localStorage.getItem('site-style-default-meta');
+          if (rawMeta) {
+            try {
+              const meta = JSON.parse(rawMeta);
+              if (meta && meta.scope === 'sync' && meta.base && meta.base !== defaultStyle) {
+                staleSync = true;
+              }
+            } catch {
+              staleSync = false;
+            }
+          }
+          if (staleSync) {
+            localStorage.removeItem('site-style-default');
+            localStorage.removeItem('site-style-default-meta');
+          } else {
+            resolvedDefault = storedDef;
+          }
+        }
+      } catch {
+        resolvedDefault = defaultStyle;
+      }
+
+      let resolvedStyle = resolvedDefault;
       try {
         const queryStyle = new URLSearchParams(window.location.search).get('style')?.trim();
         if (queryStyle && validStyleIds.includes(queryStyle)) {
@@ -35,7 +62,7 @@ const preferredThemes = Object.fromEntries(
           }
         }
       } catch {
-        resolvedStyle = defaultStyle;
+        resolvedStyle = resolvedDefault;
       }
       document.documentElement.dataset.style = resolvedStyle;
 
