@@ -4,6 +4,8 @@ import '@fontsource-variable/manrope';
 import '@fontsource-variable/jetbrains-mono/wght.css';
 import '../../styles/global.css';
 import '../../styles/admin.css';
+import '../../styles/templates/blue-hour.css';
+import AppearanceInit from '../../components/AppearanceInit.astro';
 import { withBase } from '../../lib/url';
 import { SITE } from '../../consts';
 ---
@@ -17,13 +19,7 @@ import { SITE } from '../../consts';
     <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
     <link rel="icon" href={withBase('/favicon.ico')} />
     <title>摄影工作台 — {SITE.title}</title>
-    <script is:inline>
-      (() => {
-        const storedTheme = localStorage.getItem('theme');
-        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-        document.documentElement.dataset.theme = storedTheme || (prefersDark ? 'dark' : 'light');
-      })();
-    </script>
+    <AppearanceInit />
   </head>
   <body class="adm-shell">
     <div id="admin-root"></div>

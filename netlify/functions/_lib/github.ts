@@ -243,3 +243,20 @@ export async function fetchRepoFileBytes(filePath: string): Promise<{
   const contentType = (ext && contentTypeMap[ext]) || 'application/octet-stream';
   return { buffer, contentType };
 }
+
+export async function fetchRepoTextFile(filePath: string): Promise<string | null> {
+  const { repo, branch } = getRepoConfig();
+  const res = await githubRequest(
+    `/repos/${repo}/contents/${encodeRepoPath(filePath)}?ref=${encodeURIComponent(branch)}`,
+    {},
+    'application/vnd.github.raw+json',
+  );
+  if (res.status === 404) {
+    return null;
+  }
+  if (!res.ok) {
+    const errText = await res.text();
+    throw new Error(`读取仓库文件 ${filePath} 失败 (${res.status}): ${errText.slice(0, 200)}`);
+  }
+  return await res.text();
+}

@@ -26,6 +26,7 @@ export const en = {
   'nav.label': 'Main navigation',
   'nav.brandHome': '{site} home',
   'theme.toggle': 'Toggle color theme',
+  'style.toggle': 'Switch visual template',
   'footer.notes': 'Notes',
   'social.label': 'Social links',
 
@@ -38,6 +39,9 @@ export const en = {
   // Home — labels and links only; the page's own copy lives in index.astro
   'home.primaryLinks': 'Primary links',
   'home.viewWorks': 'View works',
+  'home.previousWork': 'Previous photograph',
+  'home.nextWork': 'Next photograph',
+  'home.showWork': 'Show {title}',
   'home.readNotes': 'Read notes',
   'home.overviewLabel': 'Theme overview',
   'home.latestWorksEyebrow': 'Latest works',
@@ -109,6 +113,7 @@ export const en = {
   'search.title': 'Search',
   'search.eyebrow': 'Search',
   'search.sectionLabel': 'Site search',
+  'search.workLinks': 'Photographs by title',
   'search.fallback':
     'The search index is generated at build time. Run <code>npm run build</code> and preview the site to try it — it is not available on the dev server.',
 

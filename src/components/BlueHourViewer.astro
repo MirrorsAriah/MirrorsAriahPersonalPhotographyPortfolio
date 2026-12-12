@@ -1,0 +1,210 @@
+---
+import { Image, getImage } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import { t } from '../i18n';
+import { withBase } from '../lib/url';
+
+interface Props {
+  works: CollectionEntry<'works'>[];
+}
+
+// Use the same selection and order as the gallery. The rest stay in the grid below.
+const slides = Astro.props.works
+  .flatMap(({ id, data }) => {
+    const photo = data.thumbnail ?? data.gallery[0];
+    return photo ? [{ id, photo, title: data.title, description: data.description }] : [];
+  })
+  .slice(0, 5);
+
+// Reuse the thumbnails behind the full-size images while they decode.
+const previews = await Promise.all(slides.map(({ photo }) => getImage({ src: photo, width: 200 })));
+---
+
+{
+  slides.length > 0 && (
+    <blue-hour-viewer class="hidden" role="region" aria-label={t('works.listLabel')}>
+      <div class="bh-stage" aria-live="polite" aria-atomic="true">
+        {slides.map(({ id, photo, title, description }, index) => (
+          <div
+            class="bh-slide"
+            inert={index !== 0}
+            style={`--bh-preview:url("${previews[index].src}")`}
+          >
+            <Image
+              src={photo}
+              alt=""
+              widths={[800, 1200, 1600, 2200]}
+              sizes={`max(100vw, ${Math.ceil((100 * photo.width) / photo.height)}svh)`}
+              loading="lazy"
+              fetchpriority={index === 0 ? 'high' : 'low'}
+            />
+            <div class="bh-caption">
+              <span class="bh-kicker">Selected Works</span>
+              <a class="no-sweep" href={withBase(`/works/${id}/`)}>
+                {title}
+                <svg
+                  width="32"
+                  height="32"
+                  viewBox="0 0 32 32"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  aria-hidden="true"
+                >
+                  <path d="M4 28 27 5M6 5h21v21" />
+                </svg>
+              </a>
+              {description && <p>{description}</p>}
+            </div>
+          </div>
+        ))}
+      </div>
+      <div class="bh-controls">
+        {slides.length > 1 && (
+          <div class="bh-steps">
+            <button type="button" data-step="-1" aria-label={t('home.previousWork')}>
+              <svg
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.4"
+                aria-hidden="true"
+              >
+                <path d="M21 12H3m8-8-8 8 8 8" />
+              </svg>
+            </button>
+            <button type="button" data-step="1" aria-label={t('home.nextWork')}>
+              <svg
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.4"
+                aria-hidden="true"
+              >
+                <path d="M3 12h18m-8-8 8 8-8 8" />
+              </svg>
+            </button>
+            <div class="bh-count" aria-hidden="true">
+              <span>01</span>
+              <progress max={slides.length} value="1" />
+              {String(slides.length).padStart(2, '0')}
+            </div>
+          </div>
+        )}
+        <a href="#profile" class="bh-scroll no-sweep" aria-label={t('home.overviewLabel')}>
+          Scroll
+          <svg
+            width="16"
+            height="22"
+            viewBox="0 0 16 22"
+            fill="none"
+            stroke="currentColor"
+            aria-hidden="true"
+          >
+            <path d="M8 1v19m-6-6 6 6 6-6" />
+          </svg>
+        </a>
+        {slides.length > 1 && (
+          <div class="bh-thumbs">
+            {slides.map(({ title }, index) => (
+              <button
+                type="button"
+                aria-label={t('home.showWork', { title })}
+                aria-pressed={index === 0 ? 'true' : 'false'}
+              >
+                <img src={previews[index].src} alt="" width="200" height="132" loading="lazy" />
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+    </blue-hour-viewer>
+  )
+}
+
+<script>
+  class BlueHourViewer extends HTMLElement {
+    private controller?: AbortController;
+
+    connectedCallback() {
+      const slides = this.querySelectorAll<HTMLElement>('.bh-slide');
+      if (slides.length < 2) return;
+
+      this.controller = new AbortController();
+      const { signal } = this.controller;
+      const thumbs = this.querySelectorAll<HTMLButtonElement>('.bh-thumbs button');
+      const counter = this.querySelector<HTMLElement>('.bh-count span')!;
+      const progress = this.querySelector<HTMLProgressElement>('progress')!;
+      let current = Array.from(slides).findIndex((slide) => !slide.inert);
+
+      const show = (index: number) => {
+        const next = (index + slides.length) % slides.length;
+        if (next === current) return;
+        const refocus = slides[current].contains(document.activeElement);
+        slides[current].inert = true;
+        thumbs[current].setAttribute('aria-pressed', 'false');
+        current = next;
+        slides[current].inert = false;
+        thumbs[current].setAttribute('aria-pressed', 'true');
+        progress.value = current + 1;
+        counter.textContent = String(current + 1).padStart(2, '0');
+        if (refocus) slides[current].querySelector('a')?.focus({ preventScroll: true });
+      };
+
+      thumbs.forEach((thumb, i) => thumb.addEventListener('click', () => show(i), { signal }));
+      this.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((button) => {
+        button.addEventListener('click', () => show(current + Number(button.dataset.step)), {
+          signal,
+        });
+      });
+      document.addEventListener(
+        'keydown',
+        (event) => {
+          if (event.altKey || event.ctrlKey || event.metaKey || event.defaultPrevented) return;
+          if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+          if (event.target !== document.body && !this.contains(document.activeElement)) return;
+          if (
+            this.getBoundingClientRect().bottom < innerHeight / 2 ||
+            document.querySelector('.pf-lightbox.active, .style-switcher.is-open')
+          )
+            return;
+          event.preventDefault();
+          show(current + (event.key === 'ArrowLeft' ? -1 : 1));
+        },
+        { signal },
+      );
+
+      let start: Touch | undefined;
+      this.addEventListener(
+        'touchstart',
+        (event) => {
+          start = event.touches.length === 1 ? event.touches[0] : undefined;
+        },
+        { signal, passive: true },
+      );
+      this.addEventListener(
+        'touchend',
+        (event) => {
+          if (!start) return;
+          const deltaX = event.changedTouches[0].clientX - start.clientX;
+          const deltaY = event.changedTouches[0].clientY - start.clientY;
+          start = undefined;
+          if (Math.abs(deltaX) > Math.max(45, Math.abs(deltaY) * 1.5)) {
+            show(current + (deltaX < 0 ? 1 : -1));
+          }
+        },
+        { signal, passive: true },
+      );
+    }
+
+    disconnectedCallback() {
+      this.controller?.abort();
+    }
+  }
+
+  customElements.define('blue-hour-viewer', BlueHourViewer);
+</script>

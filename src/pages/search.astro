@@ -1,10 +1,14 @@
 ---
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ContactSection from '../components/ContactSection.astro';
 import { withBase } from '../lib/url';
+import { sortWorks } from '../lib/works';
 import { t } from '../i18n';
 
 const bundlePath = withBase('/pagefind/');
+const works = sortWorks(await getCollection('works'));
 ---
 
 <BaseLayout title={t('search.title')} description="在梦地秘境中检索摄影作品与快门札记。">
@@ -27,6 +31,24 @@ const bundlePath = withBase('/pagefind/');
     <div id="search" data-bundle-path={bundlePath}>
       <p class="search-fallback" set:html={t('search.fallback')} />
     </div>
+    <aside class="bh-search-works hidden" aria-label={t('search.workLinks')} aria-live="polite">
+      <p class="eyebrow">{t('search.workLinks')}</p>
+      <div>
+        {
+          works.map(({ id, data }, index) => {
+            const image = data.thumbnail ?? data.gallery[0];
+            return (
+              <a href={withBase(`/works/${id}/`)} class="no-sweep" hidden={index >= 4}>
+                {image && (
+                  <Image src={image} alt="" width={200} height={132} fit="cover" loading="lazy" />
+                )}
+                <span>{data.title}</span>
+              </a>
+            );
+          })
+        }
+      </div>
+    </aside>
     <script is:inline data-astro-rerun>
       // `data-astro-rerun` re-runs this after each soft navigation, because the
       // swap replaces `#search` with an empty container. `bundlePath` comes from
@@ -36,6 +58,21 @@ const bundlePath = withBase('/pagefind/');
       (() => {
         const container = document.getElementById('search');
         if (!container) return;
+        // Title shortcuts also catch Chinese names that Pagefind and the browser
+        // split into words differently. Leave Pagefind's full-text results intact.
+        const links = document.querySelectorAll('.bh-search-works a');
+        const matchTitles = (value) => {
+          const query = value.trim().toLowerCase();
+          links.forEach((link, index) => {
+            link.hidden = query ? !link.textContent.toLowerCase().includes(query) : index >= 4;
+          });
+        };
+        container.addEventListener('input', (event) => {
+          if (event.target.matches('.pagefind-ui__search-input')) matchTitles(event.target.value);
+        });
+        container.addEventListener('click', (event) => {
+          if (event.target.closest('.pagefind-ui__search-clear')) matchTitles('');
+        });
         const bundlePath = container.dataset.bundlePath;
         const initSearch = () => {
           container.querySelector('.search-fallback')?.remove();

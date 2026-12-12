@@ -1,0 +1,93 @@
+---
+import { SITE_TEMPLATES, type SiteTemplateId } from '../config/templates';
+import { t } from '../i18n';
+
+interface Props {
+  defaultStyle: SiteTemplateId;
+}
+
+const { defaultStyle } = Astro.props;
+const defaultMeta = SITE_TEMPLATES.find((item) => item.id === defaultStyle) ?? SITE_TEMPLATES[0];
+const templateCount: number = SITE_TEMPLATES.length;
+---
+
+<div class="style-switcher" data-style-switcher>
+  <button
+    class="style-switcher-btn"
+    type="button"
+    aria-label={t('style.toggle')}
+    aria-haspopup="menu"
+    aria-expanded="false"
+    data-style-trigger
+  >
+    <svg
+      class="style-switcher-icon"
+      width="15"
+      height="15"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.65"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+      <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+      <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+      <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+    </svg>
+    <span class="style-switcher-label" data-style-current-label>{defaultMeta.name}</span>
+  </button>
+
+  <div
+    class="style-switcher-menu"
+    role="menu"
+    aria-label={t('style.toggle')}
+    data-style-menu
+    hidden
+  >
+    <div class="style-switcher-head">
+      <span>前端风格模板</span>
+      <button type="button" class="style-switcher-reset" data-style-reset hidden>恢复默认</button>
+    </div>
+
+    <div class="style-switcher-list">
+      {
+        SITE_TEMPLATES.map((tpl) => {
+          const isDefault = tpl.id === defaultStyle;
+          return (
+            <button
+              type="button"
+              role="menuitemradio"
+              aria-checked={isDefault ? 'true' : 'false'}
+              class:list={['style-option', { 'is-active': isDefault }]}
+              data-style-option={tpl.id}
+            >
+              <span class="style-option-top">
+                <span class="style-option-swatches" aria-hidden="true">
+                  {tpl.swatches.map((color) => (
+                    <span class="style-swatch" style={`background:${color}`} />
+                  ))}
+                </span>
+                <span class="style-option-name">{tpl.name}</span>
+                <span class="style-option-en">{tpl.englishName}</span>
+                {isDefault && <span class="style-option-default">默认</span>}
+              </span>
+              <span class="style-option-desc">{tpl.description}</span>
+              <span class="style-option-meta">{tpl.layoutBadge}</span>
+            </button>
+          );
+        })
+      }
+    </div>
+
+    <div class="style-switcher-foot">
+      {
+        templateCount === 1
+          ? '热切换引擎已就绪 · 后续新增模板将自动出现在此处'
+          : `共 ${templateCount} 套风格模板 · 即时热切换`
+      }
+    </div>
+  </div>
+</div>

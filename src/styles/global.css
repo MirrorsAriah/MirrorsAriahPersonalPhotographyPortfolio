@@ -312,6 +312,188 @@
   background: linear-gradient(90deg, currentColor 50%, transparent 50%);
 }
 
+.header-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  justify-self: end;
+}
+
+.style-switcher {
+  position: relative;
+}
+
+.style-switcher-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  height: 2.35rem;
+  padding: 0 0.8rem;
+  border: var(--hairline);
+  border-radius: 999px;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    border-color 180ms ease,
+    color 180ms ease,
+    background-color 180ms ease;
+}
+
+.style-switcher-btn:hover,
+.style-switcher.is-open .style-switcher-btn {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.style-switcher-icon {
+  flex: none;
+}
+
+.style-switcher-menu {
+  position: absolute;
+  top: calc(100% + 0.55rem);
+  right: 0;
+  z-index: 220;
+  width: min(320px, calc(100vw - 2rem));
+  max-height: calc(100dvh - 6rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.6rem;
+  border: var(--hairline);
+  border-radius: 12px;
+  background: color-mix(in oklch, var(--color-bg), transparent 4%);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.14);
+}
+
+.style-switcher-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.25rem 0.4rem 0.55rem;
+  border-bottom: var(--hairline);
+  margin-bottom: 0.45rem;
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+}
+
+.style-switcher-reset {
+  border: 0;
+  background: transparent;
+  color: var(--color-accent);
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0.1rem 0.25rem;
+}
+
+.style-switcher-reset:hover {
+  text-decoration: underline;
+}
+
+.style-switcher-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.style-option {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  width: 100%;
+  padding: 0.6rem 0.65rem;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-text);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease;
+}
+
+.style-option:hover {
+  background: var(--color-surface);
+  border-color: var(--color-line);
+}
+
+.style-option.is-active {
+  background: var(--color-surface);
+  border-color: var(--color-accent);
+}
+
+.style-option-top {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.style-option-swatches {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.style-swatch {
+  width: 0.62rem;
+  height: 0.62rem;
+  border-radius: 50%;
+  border: 1px solid var(--color-line-strong);
+}
+
+.style-option-name {
+  font-size: 0.88rem;
+  font-weight: 650;
+}
+
+.style-option-en {
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+}
+
+.style-option-default {
+  margin-left: auto;
+  padding: 0.1rem 0.42rem;
+  border-radius: 999px;
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+  font-size: 0.68rem;
+  font-weight: 600;
+}
+
+.style-option-desc {
+  color: var(--color-muted);
+  font-size: 0.76rem;
+  line-height: 1.45;
+}
+
+.style-option-meta {
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  opacity: 0.85;
+}
+
+.style-switcher-foot {
+  margin-top: 0.5rem;
+  padding: 0.45rem 0.4rem 0.15rem;
+  border-top: var(--hairline);
+  color: var(--color-muted);
+  font-size: 0.72rem;
+  line-height: 1.45;
+}
+
 .hero {
   min-height: auto;
   display: grid;
@@ -1191,10 +1373,26 @@
     grid-template-columns: 1fr auto;
   }
 
-  .theme-toggle {
+  .header-controls {
     grid-column: 2;
     grid-row: 1;
     justify-self: end;
+  }
+
+  .style-switcher-label {
+    display: none;
+  }
+
+  .style-switcher-menu {
+    /* Align with the right edge of the theme button on narrow screens. */
+    right: -2.85rem;
+    width: min(320px, calc(100vw - 2 * var(--page-pad)));
+  }
+
+  .style-switcher-btn {
+    width: 2.35rem;
+    padding: 0;
+    justify-content: center;
   }
 
   .site-nav {

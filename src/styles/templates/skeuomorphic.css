@@ -1,0 +1,1119 @@
+/*
+ * Template #2: skeuomorphic (拟物暗箱 · Camera Craft)
+ * ----------------------------------------------------------------
+ * Tactile photography skeuomorphism inspired by vintage rangefinder
+ * cameras, machined aluminum/brass top plates, archival cotton photo
+ * mats, 35mm film sprocket strips, and darkroom exposure meters.
+ *
+ * Scoped entirely under `:root[data-style='skeuomorphic']` with full
+ * Light (Brushed Silver & Cotton Album) and Dark (Black Paint Brass &
+ * Vulcanite Leatherette) support across every page of the site.
+ */
+
+/* ===== 1. Light Mode Tokens: 银铝机身与亚麻手工影集 ===== */
+:root[data-style='skeuomorphic'],
+:root[data-style='skeuomorphic'][data-theme='light'] {
+  --color-accent: #b84b24;
+  --color-accent-hover: #963918;
+  --color-accent-soft: rgba(184, 75, 36, 0.16);
+  --color-on-accent: #fdfaf5;
+  --color-bg: #e4ddd1;
+  --color-surface: #f6f2e9;
+  --color-text: #241e18;
+  --color-muted: #65594c;
+  --color-line: #c7bdb0;
+  --color-line-strong: #a79b8c;
+  --color-soft: #d9d1c3;
+  --hairline: 1px solid rgba(92, 77, 60, 0.24);
+  --tpl-radius: 10px;
+  --tpl-card-radius: 8px;
+
+  /* Physical material tokens */
+  --sk-desk-pattern:
+    radial-gradient(rgba(96, 80, 62, 0.085) 1px, transparent 1px),
+    radial-gradient(rgba(255, 255, 255, 0.55) 1px, transparent 1px),
+    radial-gradient(ellipse 90% 45% at 50% 0%, rgba(255, 252, 245, 0.72), transparent 68%);
+  --sk-metal-bar: linear-gradient(180deg, #f3efe7 0%, #e5dfd3 48%, #d8d0c2 100%);
+  --sk-metal-btn: linear-gradient(180deg, #fcfaf5 0%, #ebe5d9 62%, #ded6c7 100%);
+  --sk-metal-btn-hover: linear-gradient(180deg, #fffefb 0%, #f1ece2 58%, #e4dccd 100%);
+  --sk-metal-btn-active: linear-gradient(180deg, #d3cab9 0%, #dfd7c9 100%);
+  --sk-paper-grad: linear-gradient(180deg, #fbf8f2 0%, #f4efe4 100%);
+  --sk-mat-bg: linear-gradient(180deg, #fcf9f3 0%, #f1ebe0 100%);
+  --sk-well-bg: linear-gradient(180deg, #cfc6b8 0%, #ddd5c7 100%);
+  --sk-meter-bg: linear-gradient(180deg, #27221d 0%, #1b1713 55%, #15120f 100%);
+  --sk-meter-text: #f3c482;
+  --sk-meter-label: rgba(243, 196, 130, 0.58);
+  --sk-brass-grad: linear-gradient(135deg, #d99f5e 0%, #b87333 52%, #8e521e 100%);
+  --sk-shadow-raised:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92), inset 0 -1px 0 rgba(78, 63, 46, 0.14),
+    0 2px 4px rgba(42, 31, 18, 0.1), 0 12px 26px -10px rgba(42, 31, 18, 0.2),
+    0 24px 44px -22px rgba(42, 31, 18, 0.18);
+  --sk-shadow-hover:
+    inset 0 1px 0 rgba(255, 255, 255, 0.96), inset 0 -1px 0 rgba(78, 63, 46, 0.16),
+    0 4px 8px rgba(42, 31, 18, 0.12), 0 18px 34px -10px rgba(42, 31, 18, 0.25),
+    0 32px 56px -22px rgba(42, 31, 18, 0.22);
+  --sk-shadow-button:
+    inset 0 1px 0 rgba(255, 255, 255, 0.94), inset 0 -1px 1px rgba(72, 58, 42, 0.18),
+    0 1px 2px rgba(42, 31, 18, 0.18), 0 4px 10px -4px rgba(42, 31, 18, 0.22);
+  --sk-shadow-pressed:
+    inset 0 2px 5px rgba(45, 34, 21, 0.28), inset 0 1px 1px rgba(45, 34, 21, 0.2),
+    0 1px 0 rgba(255, 255, 255, 0.8);
+  --sk-shadow-well:
+    inset 0 2px 6px rgba(48, 37, 24, 0.2), inset 0 1px 2px rgba(48, 37, 24, 0.14),
+    0 1px 0 rgba(255, 255, 255, 0.78);
+  --sk-emboss-text: 0 1px 0 rgba(255, 255, 255, 0.78);
+}
+
+/* ===== 2. Dark Mode Tokens: 黑漆黄铜机身与暗房皮革 ===== */
+@media (prefers-color-scheme: dark) {
+  :root[data-style='skeuomorphic']:not([data-theme='light']) {
+    --color-accent: #d9944a;
+    --color-accent-hover: #eba860;
+    --color-accent-soft: rgba(217, 148, 74, 0.2);
+    --color-on-accent: #19140f;
+    --color-bg: #171615;
+    --color-surface: #242220;
+    --color-text: #efe9df;
+    --color-muted: #a69c8f;
+    --color-line: #3a3632;
+    --color-line-strong: #514b44;
+    --color-soft: #121110;
+    --hairline: 1px solid rgba(255, 243, 224, 0.12);
+
+    --sk-desk-pattern:
+      radial-gradient(rgba(255, 245, 230, 0.045) 1px, transparent 1px),
+      radial-gradient(rgba(0, 0, 0, 0.55) 1px, transparent 1px),
+      radial-gradient(ellipse 85% 40% at 50% 0%, rgba(217, 148, 74, 0.08), transparent 68%);
+    --sk-metal-bar: linear-gradient(180deg, #2d2a27 0%, #211f1d 52%, #181614 100%);
+    --sk-metal-btn: linear-gradient(180deg, #332f2b 0%, #25221f 62%, #1d1b19 100%);
+    --sk-metal-btn-hover: linear-gradient(180deg, #3c3732 0%, #2b2824 62%, #221f1c 100%);
+    --sk-metal-btn-active: linear-gradient(180deg, #161412 0%, #201d1a 100%);
+    --sk-paper-grad: linear-gradient(180deg, #2a2724 0%, #201e1c 100%);
+    --sk-mat-bg: linear-gradient(180deg, #2c2825 0%, #211e1b 100%);
+    --sk-well-bg: linear-gradient(180deg, #11100f 0%, #191716 100%);
+    --sk-meter-bg: linear-gradient(180deg, #14110e 0%, #0d0b09 60%, #120f0c 100%);
+    --sk-meter-text: #f0b363;
+    --sk-meter-label: rgba(240, 179, 99, 0.56);
+    --sk-brass-grad: linear-gradient(135deg, #e2ab68 0%, #ba7a36 55%, #844e1a 100%);
+    --sk-shadow-raised:
+      inset 0 1px 0 rgba(255, 245, 230, 0.1), inset 0 -1px 0 rgba(0, 0, 0, 0.55),
+      0 2px 5px rgba(0, 0, 0, 0.4), 0 14px 30px -10px rgba(0, 0, 0, 0.62),
+      0 26px 50px -20px rgba(0, 0, 0, 0.58);
+    --sk-shadow-hover:
+      inset 0 1px 0 rgba(255, 245, 230, 0.15), inset 0 -1px 0 rgba(0, 0, 0, 0.6),
+      0 6px 12px rgba(0, 0, 0, 0.45), 0 22px 42px -12px rgba(0, 0, 0, 0.72);
+    --sk-shadow-button:
+      inset 0 1px 0 rgba(255, 245, 230, 0.13), inset 0 -1px 1px rgba(0, 0, 0, 0.58),
+      0 2px 4px rgba(0, 0, 0, 0.48), 0 6px 14px -6px rgba(0, 0, 0, 0.52);
+    --sk-shadow-pressed:
+      inset 0 2px 6px rgba(0, 0, 0, 0.75), inset 0 1px 2px rgba(0, 0, 0, 0.6),
+      0 1px 0 rgba(255, 245, 230, 0.08);
+    --sk-shadow-well:
+      inset 0 2px 7px rgba(0, 0, 0, 0.72), inset 0 1px 2px rgba(0, 0, 0, 0.55),
+      0 1px 0 rgba(255, 245, 230, 0.07);
+    --sk-emboss-text: 0 -1px 0 rgba(0, 0, 0, 0.7);
+  }
+}
+
+:root[data-style='skeuomorphic'][data-theme='dark'] {
+  --color-accent: #d9944a;
+  --color-accent-hover: #eba860;
+  --color-accent-soft: rgba(217, 148, 74, 0.2);
+  --color-on-accent: #19140f;
+  --color-bg: #171615;
+  --color-surface: #242220;
+  --color-text: #efe9df;
+  --color-muted: #a69c8f;
+  --color-line: #3a3632;
+  --color-line-strong: #514b44;
+  --color-soft: #121110;
+  --hairline: 1px solid rgba(255, 243, 224, 0.12);
+
+  --sk-desk-pattern:
+    radial-gradient(rgba(255, 245, 230, 0.045) 1px, transparent 1px),
+    radial-gradient(rgba(0, 0, 0, 0.55) 1px, transparent 1px),
+    radial-gradient(ellipse 85% 40% at 50% 0%, rgba(217, 148, 74, 0.08), transparent 68%);
+  --sk-metal-bar: linear-gradient(180deg, #2d2a27 0%, #211f1d 52%, #181614 100%);
+  --sk-metal-btn: linear-gradient(180deg, #332f2b 0%, #25221f 62%, #1d1b19 100%);
+  --sk-metal-btn-hover: linear-gradient(180deg, #3c3732 0%, #2b2824 62%, #221f1c 100%);
+  --sk-metal-btn-active: linear-gradient(180deg, #161412 0%, #201d1a 100%);
+  --sk-paper-grad: linear-gradient(180deg, #2a2724 0%, #201e1c 100%);
+  --sk-mat-bg: linear-gradient(180deg, #2c2825 0%, #211e1b 100%);
+  --sk-well-bg: linear-gradient(180deg, #11100f 0%, #191716 100%);
+  --sk-meter-bg: linear-gradient(180deg, #14110e 0%, #0d0b09 60%, #120f0c 100%);
+  --sk-meter-text: #f0b363;
+  --sk-meter-label: rgba(240, 179, 99, 0.56);
+  --sk-brass-grad: linear-gradient(135deg, #e2ab68 0%, #ba7a36 55%, #844e1a 100%);
+  --sk-shadow-raised:
+    inset 0 1px 0 rgba(255, 245, 230, 0.1), inset 0 -1px 0 rgba(0, 0, 0, 0.55),
+    0 2px 5px rgba(0, 0, 0, 0.4), 0 14px 30px -10px rgba(0, 0, 0, 0.62),
+    0 26px 50px -20px rgba(0, 0, 0, 0.58);
+  --sk-shadow-hover:
+    inset 0 1px 0 rgba(255, 245, 230, 0.15), inset 0 -1px 0 rgba(0, 0, 0, 0.6),
+    0 6px 12px rgba(0, 0, 0, 0.45), 0 22px 42px -12px rgba(0, 0, 0, 0.72);
+  --sk-shadow-button:
+    inset 0 1px 0 rgba(255, 245, 230, 0.13), inset 0 -1px 1px rgba(0, 0, 0, 0.58),
+    0 2px 4px rgba(0, 0, 0, 0.48), 0 6px 14px -6px rgba(0, 0, 0, 0.52);
+  --sk-shadow-pressed:
+    inset 0 2px 6px rgba(0, 0, 0, 0.75), inset 0 1px 2px rgba(0, 0, 0, 0.6),
+    0 1px 0 rgba(255, 245, 230, 0.08);
+  --sk-shadow-well:
+    inset 0 2px 7px rgba(0, 0, 0, 0.72), inset 0 1px 2px rgba(0, 0, 0, 0.55),
+    0 1px 0 rgba(255, 245, 230, 0.07);
+  --sk-emboss-text: 0 -1px 0 rgba(0, 0, 0, 0.7);
+}
+
+/* ===== 3. 全局质感底板（棉质相册桌面 / 暗房防滑皮革） ===== */
+/*
+ * 将底板纹理直接绘制在根元素 <html> 上，并让 <body> 透明且撑满视口，
+ * 既避免短页面（404 / 搜索页）下方露底，也彻底防止第 3 层顶部柔光在任何分辨率下纵向平铺截断。
+ */
+:root[data-style='skeuomorphic'] {
+  background-color: var(--color-bg);
+  background-image: var(--sk-desk-pattern);
+  background-size:
+    16px 16px,
+    16px 16px,
+    100% 100%;
+  background-position:
+    0 0,
+    8px 8px,
+    top center;
+  background-repeat: repeat, repeat, no-repeat;
+  background-attachment: fixed;
+}
+
+:root[data-style='skeuomorphic'] body {
+  min-height: 100vh;
+  background: transparent;
+}
+
+:root[data-style='skeuomorphic'] h1,
+:root[data-style='skeuomorphic'] h2,
+:root[data-style='skeuomorphic'] h3 {
+  text-shadow: var(--sk-emboss-text);
+}
+
+/* ===== 4. 顶栏：拉丝金属相机机顶板 + 机械模式拨盘 ===== */
+:root[data-style='skeuomorphic'] .site-header {
+  background: var(--sk-metal-bar);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-bottom: 1px solid var(--color-line-strong);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.14),
+    0 8px 22px -10px rgba(0, 0, 0, 0.32);
+}
+
+:root[data-style='skeuomorphic'][data-theme='dark'] .site-header {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 240, 215, 0.14),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.75),
+    0 10px 26px -8px rgba(0, 0, 0, 0.72);
+}
+
+:root[data-style='skeuomorphic'] .brand {
+  gap: 0.7rem;
+  letter-spacing: 0.04em;
+  text-shadow: var(--sk-emboss-text);
+}
+
+/* 镜头光圈铭牌徽标 */
+:root[data-style='skeuomorphic'] .brand-mark {
+  width: 1.7rem;
+  height: 1.7rem;
+  border-radius: 50%;
+  border: 2px solid var(--color-line-strong);
+  background: radial-gradient(
+    circle at 36% 32%,
+    rgba(255, 255, 255, 0.55) 0%,
+    rgba(92, 130, 160, 0.35) 26%,
+    #25211e 58%,
+    #110f0d 100%
+  );
+  box-shadow:
+    inset 0 0 0 2px rgba(217, 148, 74, 0.55),
+    0 1px 0 rgba(255, 255, 255, 0.6),
+    0 2px 5px rgba(0, 0, 0, 0.35);
+}
+
+/* 凹槽式机械按键导航 */
+:root[data-style='skeuomorphic'] .site-nav {
+  justify-self: center;
+  padding: 0.25rem;
+  gap: 0.3rem;
+  border-radius: 999px;
+  background: var(--sk-well-bg);
+  border: var(--hairline);
+  box-shadow: var(--sk-shadow-well);
+}
+
+:root[data-style='skeuomorphic'] .site-nav a {
+  position: relative;
+  padding: 0.38rem 0.95rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background-image: none;
+  color: var(--color-muted);
+  font-size: 0.84rem;
+  font-weight: 600;
+  text-shadow: var(--sk-emboss-text);
+  transition:
+    background 160ms ease,
+    color 160ms ease,
+    box-shadow 160ms ease,
+    transform 120ms ease;
+}
+
+:root[data-style='skeuomorphic'] .site-nav a:hover {
+  color: var(--color-text);
+  background: var(--sk-metal-btn);
+  border-color: var(--color-line);
+  box-shadow: var(--sk-shadow-button);
+}
+
+:root[data-style='skeuomorphic'] .site-nav a[aria-current='page'] {
+  color: var(--color-accent);
+  background: var(--sk-metal-btn-active);
+  border-color: var(--color-line-strong);
+  box-shadow: var(--sk-shadow-pressed);
+}
+
+:root[data-style='skeuomorphic'] .site-nav a[aria-current='page']::after {
+  content: '';
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin-left: 0.4rem;
+  vertical-align: middle;
+  border-radius: 50%;
+  background: var(--color-accent);
+  box-shadow: 0 0 6px var(--color-accent);
+}
+
+/* 金属滚花风格拨盘 & 机械快门主题钮 */
+:root[data-style='skeuomorphic'] .style-switcher-btn,
+:root[data-style='skeuomorphic'] .theme-toggle {
+  background: var(--sk-metal-btn);
+  border: 1px solid var(--color-line-strong);
+  box-shadow: var(--sk-shadow-button);
+  text-shadow: var(--sk-emboss-text);
+  transition:
+    transform 120ms ease,
+    box-shadow 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease;
+}
+
+:root[data-style='skeuomorphic'] .style-switcher-btn:hover,
+:root[data-style='skeuomorphic'] .theme-toggle:hover {
+  background: var(--sk-metal-btn-hover);
+  border-color: var(--color-accent);
+}
+
+:root[data-style='skeuomorphic'] .style-switcher-btn:active,
+:root[data-style='skeuomorphic'] .theme-toggle:active,
+:root[data-style='skeuomorphic'] .style-switcher.is-open .style-switcher-btn {
+  transform: translateY(1px);
+  background: var(--sk-metal-btn-active);
+  box-shadow: var(--sk-shadow-pressed);
+}
+
+:root[data-style='skeuomorphic'] .style-switcher-menu {
+  background: var(--sk-paper-grad);
+  border: 1px solid var(--color-line-strong);
+  border-radius: 14px;
+  box-shadow: var(--sk-shadow-hover);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+:root[data-style='skeuomorphic'] .style-option {
+  border-radius: 9px;
+  border: 1px solid transparent;
+}
+
+:root[data-style='skeuomorphic'] .style-option:hover {
+  background: var(--sk-metal-btn);
+  border-color: var(--color-line);
+  box-shadow: var(--sk-shadow-button);
+}
+
+:root[data-style='skeuomorphic'] .style-option.is-active {
+  background: var(--sk-well-bg);
+  border-color: var(--color-accent);
+  box-shadow: var(--sk-shadow-pressed);
+}
+
+/* ===== 5. 首页：拟物光标 + 机械计数窗 + 装裱肖像 + 35mm 齿孔胶片带 ===== */
+:root[data-style='skeuomorphic'] .pf-cursor {
+  width: 14px;
+  height: 14px;
+  background: transparent;
+  border: 1.5px solid var(--color-accent);
+  mix-blend-mode: normal;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25);
+}
+
+:root[data-style='skeuomorphic'] .pf-cursor.view {
+  width: 78px;
+  height: 78px;
+  background: radial-gradient(circle, rgba(28, 22, 16, 0.88) 0%, rgba(28, 22, 16, 0.72) 100%);
+  border: 2px solid var(--color-accent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 10px 24px rgba(0, 0, 0, 0.4);
+}
+
+/* 首页 Hero 三组数字 → 实体机械过片计数窗 */
+:root[data-style='skeuomorphic'] .home > header .mt-8.flex {
+  gap: 0.9rem;
+}
+
+:root[data-style='skeuomorphic'] .home > header .mt-8.flex > div {
+  min-width: 7.2rem;
+  padding: 0.75rem 1.05rem;
+  border-radius: 8px;
+  background: var(--sk-meter-bg);
+  border: 1px solid var(--color-line-strong);
+  box-shadow:
+    inset 0 2px 6px rgba(0, 0, 0, 0.75),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 1px 0 rgba(255, 255, 255, 0.55),
+    0 6px 14px -6px rgba(0, 0, 0, 0.35);
+  position: relative;
+  overflow: hidden;
+}
+
+:root[data-style='skeuomorphic'] .home > header .mt-8.flex > div::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 54% 0;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.1), transparent);
+  pointer-events: none;
+}
+
+:root[data-style='skeuomorphic'] .home > header .mt-8.flex > div .pf-serif,
+:root[data-style='skeuomorphic'] .home > header .mt-8.flex > div .pf-serif span {
+  font-family: var(--font-mono);
+  font-style: normal;
+  font-size: 1.65rem;
+  letter-spacing: 0.04em;
+  color: var(--sk-meter-text);
+  text-shadow: 0 0 12px rgba(240, 179, 99, 0.3);
+}
+
+:root[data-style='skeuomorphic'] .home > header .mt-8.flex > div > div:last-child {
+  color: var(--sk-meter-label);
+  font-family: var(--font-mono);
+}
+
+/* 右侧肖像区：不改内容，外层包装为装裱相纸画框 + 黄铜铭牌 */
+:root[data-style='skeuomorphic'] .pf-portrait {
+  overflow: visible;
+}
+
+:root[data-style='skeuomorphic'] .pf-portrait::after {
+  display: none;
+}
+
+:root[data-style='skeuomorphic'] .pf-portrait > div:first-child {
+  padding: 14px;
+  border-radius: 6px;
+  background: var(--sk-mat-bg);
+  border: 1px solid var(--color-line-strong);
+  box-shadow: var(--sk-shadow-raised);
+}
+
+:root[data-style='skeuomorphic'] .pf-portrait > div:first-child img {
+  border-radius: 2px;
+  box-shadow:
+    inset 0 1px 4px rgba(0, 0, 0, 0.45),
+    0 0 0 1px rgba(0, 0, 0, 0.16);
+}
+
+:root[data-style='skeuomorphic'] .pf-portrait > div:last-child {
+  border-left: 0;
+  border-radius: 6px;
+  background: var(--sk-brass-grad);
+  color: #1f140a;
+  border: 1px solid rgba(110, 62, 18, 0.55);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 236, 204, 0.72),
+    inset 0 -1px 0 rgba(78, 42, 10, 0.45),
+    0 8px 18px -6px rgba(0, 0, 0, 0.42);
+}
+
+:root[data-style='skeuomorphic'] .pf-portrait > div:last-child > div:first-child {
+  color: rgba(31, 20, 10, 0.72);
+  font-family: var(--font-mono);
+  font-weight: 700;
+}
+
+:root[data-style='skeuomorphic'] .pf-portrait > div:last-child .pf-serif {
+  color: #1f140a;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  text-shadow: 0 1px 0 rgba(255, 232, 195, 0.55);
+}
+
+/* 跑马灯 → 35mm 胶片齿孔暗房底片带 */
+:root[data-style='skeuomorphic'] .pf-marquee {
+  position: relative;
+  padding-block: 1.95rem;
+  border-top: 2px solid #0e0c0a;
+  border-bottom: 2px solid #0e0c0a;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      transparent 0 14px,
+      rgba(246, 240, 228, 0.82) 14px 26px,
+      transparent 26px 42px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      transparent 0 14px,
+      rgba(246, 240, 228, 0.82) 14px 26px,
+      transparent 26px 42px
+    ),
+    linear-gradient(180deg, #25201c 0%, #191512 50%, #231e1a 100%);
+  background-size:
+    42px 8px,
+    42px 8px,
+    100% 100%;
+  background-position:
+    0 7px,
+    0 calc(100% - 7px),
+    0 0;
+  background-repeat: repeat-x, repeat-x, no-repeat;
+  color: #f3d29d;
+  box-shadow:
+    inset 0 6px 14px rgba(0, 0, 0, 0.55),
+    inset 0 -6px 14px rgba(0, 0, 0, 0.55),
+    0 8px 20px -12px rgba(0, 0, 0, 0.45);
+}
+
+:root[data-style='skeuomorphic'] .pf-marquee-track {
+  font-size: clamp(1.35rem, 3vw, 2.2rem);
+  font-family: var(--font-mono);
+  font-style: normal;
+  letter-spacing: 0.1em;
+  text-shadow: 0 0 10px rgba(243, 210, 157, 0.25);
+}
+
+/* 首页 About 区块：实体棉纸画册折页 + 压印徽章标签 */
+:root[data-style='skeuomorphic'] #about > div > div:last-child {
+  padding: clamp(1.6rem, 3.5vw, 2.75rem);
+  border-radius: var(--tpl-radius);
+  background: var(--sk-paper-grad);
+  border: 1px solid var(--color-line);
+  box-shadow: var(--sk-shadow-raised);
+}
+
+:root[data-style='skeuomorphic'] #about .flex.flex-wrap span {
+  background: var(--sk-metal-btn);
+  border: 1px solid var(--color-line-strong);
+  color: var(--color-text);
+  font-family: var(--font-mono);
+  font-weight: 600;
+  box-shadow: var(--sk-shadow-button);
+  text-shadow: var(--sk-emboss-text);
+}
+
+/* 首页作品区：从非对称杂志网格切换为「两栏实体装裱相纸展板（常驻底部相纸铭牌）」 */
+:root[data-style='skeuomorphic'] .pf-works {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: auto;
+  gap: 2rem;
+}
+
+:root[data-style='skeuomorphic'] .pf-works .pf-card:nth-child(n),
+:root[data-style='skeuomorphic'] .pf-works .pf-card:nth-child(n):last-child {
+  grid-column: span 1;
+  grid-row: span 1;
+}
+
+:root[data-style='skeuomorphic'] .pf-card {
+  display: flex;
+  flex-direction: column;
+  padding: 14px 14px 18px;
+  border-radius: var(--tpl-card-radius);
+  background: var(--sk-mat-bg);
+  border: 1px solid var(--color-line-strong);
+  box-shadow: var(--sk-shadow-raised);
+  transition:
+    transform 280ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 280ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 220ms ease;
+}
+
+:root[data-style='skeuomorphic'] .pf-card:hover {
+  transform: translateY(-5px);
+  border-color: var(--color-accent);
+  box-shadow: var(--sk-shadow-hover);
+}
+
+:root[data-style='skeuomorphic'] .pf-card img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  border-radius: 3px;
+  border: 1px solid rgba(0, 0, 0, 0.18);
+  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+
+:root[data-style='skeuomorphic'] .pf-card:hover img {
+  transform: scale(1.015);
+  filter: none;
+}
+
+:root[data-style='skeuomorphic'] .pf-card .pf-gallery-badge {
+  top: 24px;
+  left: 24px;
+  border-radius: 5px;
+  background: var(--sk-meter-bg);
+  border: 1px solid rgba(243, 196, 130, 0.4);
+  color: var(--sk-meter-text);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+}
+
+:root[data-style='skeuomorphic'] .pf-card .pf-corner {
+  top: 24px;
+  right: 24px;
+  background: var(--sk-metal-btn);
+  border: 1px solid var(--color-line-strong);
+  color: var(--color-text);
+  box-shadow: var(--sk-shadow-button);
+  opacity: 0.88;
+  transform: scale(0.92);
+}
+
+:root[data-style='skeuomorphic'] .pf-card:hover .pf-corner {
+  color: var(--color-accent);
+  border-color: var(--color-accent);
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* 相纸底部常驻策展铭牌（不再仅悬停可见） */
+:root[data-style='skeuomorphic'] .pf-card .pf-info {
+  position: static;
+  inset: auto;
+  padding: 1rem 0.35rem 0.15rem;
+  background: none;
+  color: var(--color-text);
+  opacity: 1;
+  justify-content: flex-start;
+}
+
+:root[data-style='skeuomorphic'] .pf-card .pf-info > div {
+  transform: none;
+  transition: none;
+}
+
+:root[data-style='skeuomorphic'] .pf-card .pf-info > div:nth-child(1) {
+  font-family: var(--font-mono);
+  color: var(--color-accent);
+  opacity: 1;
+  margin-bottom: 0.25rem;
+}
+
+:root[data-style='skeuomorphic'] .pf-card .pf-info > div:nth-child(2) {
+  font-size: clamp(1.25rem, 2.2vw, 1.6rem);
+  color: var(--color-text);
+}
+
+:root[data-style='skeuomorphic'] .pf-card .pf-info > div:nth-child(3) {
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  opacity: 1;
+}
+
+/* 首页 Field notes：装订式实体拍摄手记本 */
+:root[data-style='skeuomorphic'] #notes {
+  border-top: 0;
+}
+
+:root[data-style='skeuomorphic'] #notes .divide-y {
+  margin-top: 1.5rem;
+  border-radius: var(--tpl-radius);
+  background: var(--sk-paper-grad);
+  border: 1px solid var(--color-line-strong);
+  box-shadow: var(--sk-shadow-raised);
+  overflow: hidden;
+}
+
+:root[data-style='skeuomorphic'] #notes .divide-y > a {
+  padding: 1.35rem 1.75rem;
+  transition: background 180ms ease;
+}
+
+:root[data-style='skeuomorphic'] #notes .divide-y > a:hover {
+  background: color-mix(in srgb, var(--color-accent), transparent 93%);
+}
+
+:root[data-style='skeuomorphic'] #notes .divide-y > a > span:last-child {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.3rem;
+  height: 2.3rem;
+  border-radius: 50%;
+  background: var(--sk-metal-btn);
+  border: 1px solid var(--color-line-strong);
+  box-shadow: var(--sk-shadow-button);
+  font-size: 1rem;
+  flex: none;
+}
+
+/* ===== 6. 全站内页通用：页头铭牌、按钮、标签、分页 ===== */
+:root[data-style='skeuomorphic'] .page-head {
+  border-bottom: 0;
+  padding-bottom: clamp(2.2rem, 4vw, 3.2rem);
+}
+
+:root[data-style='skeuomorphic'] .page-head::after {
+  content: '';
+  display: block;
+  height: 2px;
+  margin-top: clamp(2rem, 3.5vw, 2.75rem);
+  background: linear-gradient(
+    90deg,
+    var(--color-accent) 0%,
+    var(--color-line-strong) 28%,
+    transparent 100%
+  );
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+:root[data-style='skeuomorphic'] .eyebrow {
+  padding: 0.25rem 0.72rem;
+  border-radius: 999px;
+  background: var(--sk-well-bg);
+  border: var(--hairline);
+  box-shadow: var(--sk-shadow-well);
+  font-family: var(--font-mono);
+  letter-spacing: 0.18em;
+}
+
+:root[data-style='skeuomorphic'] .eyebrow::before {
+  content: '● ';
+  font-size: 0.55em;
+}
+
+/* 机械实体按钮 */
+:root[data-style='skeuomorphic'] .button {
+  background: var(--sk-brass-grad);
+  border: 1px solid rgba(112, 56, 18, 0.55);
+  color: #fffaf3;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 240, 214, 0.55),
+    inset 0 -1px 1px rgba(72, 34, 8, 0.45),
+    0 3px 8px rgba(0, 0, 0, 0.25);
+  text-shadow: 0 -1px 0 rgba(70, 30, 6, 0.45);
+}
+
+:root[data-style='skeuomorphic'] .button:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+  color: #fffaf3;
+}
+
+:root[data-style='skeuomorphic'] .button:active {
+  transform: translateY(1px);
+  box-shadow: var(--sk-shadow-pressed);
+}
+
+/* 压印实体标签云 & 技术标签 */
+:root[data-style='skeuomorphic'] .tag-cloud a,
+:root[data-style='skeuomorphic'] .tech-list li,
+:root[data-style='skeuomorphic'] .pagination a {
+  background: var(--sk-metal-btn);
+  border: 1px solid var(--color-line-strong);
+  border-radius: 8px;
+  color: var(--color-text);
+  box-shadow: var(--sk-shadow-button);
+  text-shadow: var(--sk-emboss-text);
+  background-image: none;
+}
+
+:root[data-style='skeuomorphic'] .tag-cloud a:hover,
+:root[data-style='skeuomorphic'] .pagination a:hover {
+  background: var(--sk-metal-btn-hover);
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+  transform: translateY(-1px);
+}
+
+:root[data-style='skeuomorphic'] .tag-cloud a:active,
+:root[data-style='skeuomorphic'] .pagination a:active {
+  transform: translateY(1px);
+  box-shadow: var(--sk-shadow-pressed);
+}
+
+/* ===== 7. 作品集页 (/works/)：手工厚相纸影集卡片 ===== */
+:root[data-style='skeuomorphic'] .work-list {
+  gap: 2rem;
+}
+
+:root[data-style='skeuomorphic'] .work-card {
+  padding: 14px;
+  border-radius: var(--tpl-radius);
+  background: var(--sk-mat-bg);
+  border: 1px solid var(--color-line-strong);
+  box-shadow: var(--sk-shadow-raised);
+}
+
+:root[data-style='skeuomorphic'] .work-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--color-accent);
+  box-shadow: var(--sk-shadow-hover);
+}
+
+:root[data-style='skeuomorphic'] .work-card-media {
+  border-radius: 4px;
+  border: 1px solid rgba(0, 0, 0, 0.2);
+  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+
+:root[data-style='skeuomorphic'] .work-card-badge {
+  border-radius: 5px;
+  background: var(--sk-meter-bg);
+  border: 1px solid rgba(243, 196, 130, 0.42);
+  color: var(--sk-meter-text);
+}
+
+:root[data-style='skeuomorphic'] .work-card-body {
+  padding: 1.25rem 0.5rem 0.5rem;
+}
+
+/* ===== 8. 作品详情页 (/works/[slug])：画廊实木/金属装裱 + 复古测光表 EXIF 舱 ===== */
+:root[data-style='skeuomorphic'] .article-image-trigger {
+  padding: clamp(12px, 2.2vw, 24px);
+  border-radius: 10px;
+  background: var(--sk-mat-bg);
+  border: 1px solid var(--color-line-strong);
+  box-shadow: var(--sk-shadow-raised);
+}
+
+:root[data-style='skeuomorphic'] .article-image {
+  border-radius: 3px;
+  border: 1px solid rgba(0, 0, 0, 0.22);
+  box-shadow:
+    0 0 0 4px rgba(0, 0, 0, 0.04),
+    inset 0 1px 4px rgba(0, 0, 0, 0.4);
+}
+
+/* 复古相机测光表 / 机顶 LCD 参数窗 */
+:root[data-style='skeuomorphic'] .work-exif-bar {
+  position: relative;
+  overflow: hidden;
+  padding: 1.15rem 1.5rem;
+  border-radius: 10px;
+  background: var(--sk-meter-bg);
+  border: 2px solid var(--color-line-strong);
+  box-shadow:
+    inset 0 3px 10px rgba(0, 0, 0, 0.8),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 1px 0 rgba(255, 255, 255, 0.5),
+    0 10px 24px -10px rgba(0, 0, 0, 0.42);
+}
+
+:root[data-style='skeuomorphic'] .work-exif-bar::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 55% 0;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.09), transparent);
+  pointer-events: none;
+}
+
+:root[data-style='skeuomorphic'] .work-exif-item {
+  position: relative;
+  padding-right: 1.4rem;
+  border-right: 1px solid rgba(243, 196, 130, 0.16);
+}
+
+:root[data-style='skeuomorphic'] .work-exif-item:last-child {
+  padding-right: 0;
+  border-right: 0;
+}
+
+:root[data-style='skeuomorphic'] .work-exif-item dt {
+  color: var(--sk-meter-label);
+  font-family: var(--font-mono);
+}
+
+:root[data-style='skeuomorphic'] .work-exif-item dd {
+  color: var(--sk-meter-text);
+  font-size: 0.92rem;
+  text-shadow: 0 0 10px rgba(243, 196, 130, 0.28);
+}
+
+/* 组图画廊：实体接触印相相纸 */
+:root[data-style='skeuomorphic'] .work-gallery-grid {
+  gap: 1.75rem;
+}
+
+:root[data-style='skeuomorphic'] .work-gallery-item {
+  padding: 10px;
+  border-radius: 8px;
+  background: var(--sk-mat-bg);
+  border: 1px solid var(--color-line-strong);
+  box-shadow: var(--sk-shadow-raised);
+  transition:
+    transform 260ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 260ms ease,
+    border-color 220ms ease;
+}
+
+:root[data-style='skeuomorphic'] .work-gallery-item:hover {
+  transform: translateY(-4px);
+  border-color: var(--color-accent);
+  box-shadow: var(--sk-shadow-hover);
+}
+
+:root[data-style='skeuomorphic'] .work-gallery-item img {
+  border-radius: 3px;
+}
+
+/* ===== 9. 博客索引、标签页、博文详情与评论 ===== */
+:root[data-style='skeuomorphic'] .entry-card {
+  border-radius: var(--tpl-radius);
+  background: var(--sk-paper-grad);
+  border: 1px solid var(--color-line-strong);
+  box-shadow: var(--sk-shadow-raised);
+}
+
+:root[data-style='skeuomorphic'] .entry-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--color-accent);
+  box-shadow: var(--sk-shadow-hover);
+}
+
+:root[data-style='skeuomorphic'] .index-sidebar,
+:root[data-style='skeuomorphic'] .article-toc {
+  top: 5.5rem;
+  padding: 1.25rem;
+  border-radius: var(--tpl-radius);
+  background: var(--sk-paper-grad);
+  border: 1px solid var(--color-line-strong);
+  box-shadow: var(--sk-shadow-raised);
+}
+
+:root[data-style='skeuomorphic'] .prose {
+  max-width: min(100%, 74ch);
+  padding: clamp(1.5rem, 3.5vw, 2.75rem);
+  border-radius: var(--tpl-radius);
+  background: var(--sk-paper-grad);
+  border: 1px solid var(--color-line-strong);
+  box-shadow: var(--sk-shadow-raised);
+}
+
+:root[data-style='skeuomorphic'] .prose pre {
+  border-radius: 8px;
+  background: var(--sk-well-bg);
+  border: 1px solid var(--color-line-strong);
+  box-shadow: var(--sk-shadow-well);
+}
+
+:root[data-style='skeuomorphic'] .code-copy {
+  background: var(--sk-metal-btn);
+  border: 1px solid var(--color-line-strong);
+  border-radius: 6px;
+  box-shadow: var(--sk-shadow-button);
+}
+
+:root[data-style='skeuomorphic'] .post-nav {
+  gap: 1.25rem;
+  background: transparent;
+  border: 0;
+}
+
+:root[data-style='skeuomorphic'] .post-nav a {
+  border-radius: var(--tpl-radius);
+  background: var(--sk-paper-grad);
+  border: 1px solid var(--color-line-strong);
+  box-shadow: var(--sk-shadow-raised);
+  transition:
+    transform 220ms ease,
+    border-color 200ms ease,
+    box-shadow 220ms ease;
+}
+
+:root[data-style='skeuomorphic'] .post-nav a:hover {
+  transform: translateY(-2px);
+  border-color: var(--color-accent);
+  box-shadow: var(--sk-shadow-hover);
+}
+
+:root[data-style='skeuomorphic'] .related-list {
+  padding: 0.4rem 1.4rem;
+  border-radius: var(--tpl-radius);
+  background: var(--sk-paper-grad);
+  border: 1px solid var(--color-line-strong);
+  box-shadow: var(--sk-shadow-raised);
+}
+
+:root[data-style='skeuomorphic'] .related-list li:last-child {
+  border-bottom: 0;
+}
+
+/* ===== 10. 关于页 (/about/)：三联金属索引档案卡 ===== */
+:root[data-style='skeuomorphic'] .prose-stack {
+  padding: clamp(1.5rem, 3vw, 2.35rem);
+  border-radius: var(--tpl-radius);
+  background: var(--sk-paper-grad);
+  border: 1px solid var(--color-line-strong);
+  box-shadow: var(--sk-shadow-raised);
+}
+
+:root[data-style='skeuomorphic'] .about-ledger {
+  gap: 1.5rem;
+  background: transparent;
+  border: 0;
+}
+
+:root[data-style='skeuomorphic'] .about-ledger article {
+  border-radius: var(--tpl-radius);
+  background: var(--sk-paper-grad);
+  border: 1px solid var(--color-line-strong);
+  box-shadow: var(--sk-shadow-raised);
+}
+
+:root[data-style='skeuomorphic'] .about-ledger article::before {
+  display: none;
+}
+
+:root[data-style='skeuomorphic'] .about-ledger span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.35rem;
+  height: 2.35rem;
+  margin-bottom: 1.25rem;
+  border-radius: 50%;
+  background: var(--sk-meter-bg);
+  border: 1px solid var(--color-line-strong);
+  color: var(--sk-meter-text);
+  box-shadow: var(--sk-shadow-well);
+}
+
+:root[data-style='skeuomorphic'] .about-closing {
+  border-top: 0;
+}
+
+/* ===== 11. 搜索页 (/search/)：凹槽机械检索槽 ===== */
+:root[data-style='skeuomorphic'] #search {
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border-radius: var(--tpl-radius);
+  background: var(--sk-paper-grad);
+  border: 1px solid var(--color-line-strong);
+  box-shadow: var(--sk-shadow-raised);
+  --pagefind-ui-border-radius: 8px;
+}
+
+:root[data-style='skeuomorphic'] #search .pagefind-ui__search-input {
+  background: var(--sk-well-bg);
+  border: 1px solid var(--color-line-strong);
+  box-shadow: var(--sk-shadow-well);
+}
+
+/* ===== 12. 联系区 (#contact) & 机底铭牌页脚 (.site-footer) ===== */
+:root[data-style='skeuomorphic'] #contact {
+  border-top: 3px solid var(--color-accent);
+  background-image:
+    radial-gradient(rgba(255, 245, 228, 0.04) 1px, transparent 1px),
+    radial-gradient(rgba(0, 0, 0, 0.55) 1px, transparent 1px),
+    radial-gradient(ellipse 70% 50% at 25% 15%, rgba(217, 148, 74, 0.1), transparent 65%);
+  background-size:
+    12px 12px,
+    12px 12px,
+    100% 100%;
+  background-position:
+    0 0,
+    6px 6px,
+    center;
+  background-repeat: repeat, repeat, no-repeat;
+  box-shadow:
+    inset 0 10px 26px rgba(0, 0, 0, 0.65),
+    inset 0 -8px 20px rgba(0, 0, 0, 0.55);
+}
+
+/* 实体黄铜快门式发信按钮 */
+:root[data-style='skeuomorphic'] #contact a[href^='mailto:'] > span:first-child {
+  background: var(--sk-brass-grad);
+  border: 2px solid rgba(255, 226, 180, 0.45);
+  color: #1f140a;
+  box-shadow:
+    inset 0 2px 3px rgba(255, 244, 222, 0.65),
+    inset 0 -2px 4px rgba(78, 40, 10, 0.5),
+    0 8px 20px rgba(0, 0, 0, 0.55);
+}
+
+:root[data-style='skeuomorphic'] #contact a[href^='mailto:']:hover > span:first-child {
+  transform: scale(1.06);
+  filter: brightness(1.08);
+}
+
+:root[data-style='skeuomorphic'] .site-footer {
+  width: 100%;
+  padding-inline: max(var(--page-pad), calc((100% - var(--content-width)) / 2));
+  background: var(--sk-metal-bar);
+  border-top: 1px solid var(--color-line-strong);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  text-shadow: var(--sk-emboss-text);
+}
+
+:root[data-style='skeuomorphic'][data-theme='dark'] .site-footer {
+  box-shadow: inset 0 1px 0 rgba(255, 240, 215, 0.1);
+}
+
+:root[data-style='skeuomorphic'] .social-links a {
+  border-radius: 7px;
+  background: var(--sk-metal-btn);
+  border: 1px solid var(--color-line-strong);
+  box-shadow: var(--sk-shadow-button);
+}
+
+:root[data-style='skeuomorphic'] .social-links a:hover {
+  background: var(--sk-metal-btn-hover);
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+/* ===== 13. 暗房看片灯箱 ===== */
+:root[data-style='skeuomorphic'] .pf-lightbox img {
+  padding: 12px;
+  background: #f5f0e6;
+  border-radius: 4px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    0 34px 90px rgba(0, 0, 0, 0.78);
+}
+
+:root[data-style='skeuomorphic'] .pf-lb-btn {
+  background: linear-gradient(180deg, #3c3630 0%, #24201c 100%);
+  border: 1px solid rgba(255, 238, 212, 0.22);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 245, 230, 0.2),
+    0 6px 18px rgba(0, 0, 0, 0.55);
+}
+
+/* ===== 14. 移动端响应式适配 ===== */
+@media (max-width: 760px) {
+  :root[data-style='skeuomorphic'] .site-nav {
+    justify-self: stretch;
+    border-radius: 12px;
+  }
+
+  :root[data-style='skeuomorphic'] .pf-works {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  :root[data-style='skeuomorphic'] .work-exif-item {
+    padding-right: 0;
+    border-right: 0;
+  }
+}

@@ -12,6 +12,7 @@ export const zh: UIStrings = {
   'nav.label': '主导航',
   'nav.brandHome': '{site}主页',
   'theme.toggle': '切换颜色主题',
+  'style.toggle': '切换前端风格模板',
   'footer.notes': '札记',
   'social.label': '社交链接',
 
@@ -24,6 +25,9 @@ export const zh: UIStrings = {
   // 首页 — 仅标签与链接；页面自身文案在 index.astro 中
   'home.primaryLinks': '主要链接',
   'home.viewWorks': '查看作品',
+  'home.previousWork': '上一幅作品',
+  'home.nextWork': '下一幅作品',
+  'home.showWork': '切换到《{title}》',
   'home.readNotes': '阅读札记',
   'home.overviewLabel': '站点概览',
   'home.latestWorksEyebrow': '最新作品',
@@ -89,6 +93,7 @@ export const zh: UIStrings = {
   'search.title': '搜索',
   'search.eyebrow': '搜索',
   'search.sectionLabel': '站内搜索',
+  'search.workLinks': '作品直达',
   'search.fallback':
     '搜索索引在构建时生成。运行 <code>npm run build</code> 并预览站点即可试用——开发服务器上不可用。',
 

@@ -1,0 +1,42 @@
+---
+import { getDefaultSiteAppearance, SITE_TEMPLATE_IDS } from '../config/templates';
+
+const { defaultTemplate: defaultStyle, allowVisitorSwitch } = getDefaultSiteAppearance();
+const validStyleIds = [...SITE_TEMPLATE_IDS];
+---
+
+<script is:inline define:vars={{ defaultStyle, validStyleIds, allowVisitorSwitch }}>
+  // Runs before paint on initial load, and again on `astro:after-swap`
+  // because the router resets `<html>` attributes during soft navigation.
+  (() => {
+    const applyAppearance = () => {
+      const storedTheme = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.dataset.theme = storedTheme || (prefersDark ? 'dark' : 'light');
+
+      let resolvedStyle = defaultStyle;
+      try {
+        const queryStyle = new URLSearchParams(window.location.search).get('style')?.trim();
+        if (queryStyle && validStyleIds.includes(queryStyle)) {
+          resolvedStyle = queryStyle;
+          sessionStorage.setItem('site-style-preview', queryStyle);
+        } else {
+          const previewStyle = sessionStorage.getItem('site-style-preview')?.trim();
+          if (previewStyle && validStyleIds.includes(previewStyle)) {
+            resolvedStyle = previewStyle;
+          } else if (allowVisitorSwitch) {
+            const storedStyle = localStorage.getItem('site-style')?.trim();
+            if (storedStyle && validStyleIds.includes(storedStyle)) {
+              resolvedStyle = storedStyle;
+            }
+          }
+        }
+      } catch {
+        resolvedStyle = defaultStyle;
+      }
+      document.documentElement.dataset.style = resolvedStyle;
+    };
+    applyAppearance();
+    document.addEventListener('astro:after-swap', applyAppearance);
+  })();
+</script>

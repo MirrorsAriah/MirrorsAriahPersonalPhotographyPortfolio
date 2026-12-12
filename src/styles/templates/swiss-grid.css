@@ -1,0 +1,1585 @@
+/*
+ * Template #4: swiss-grid (瑞士网格 · Swiss Grid)
+ * ----------------------------------------------------------------
+ * International Typographic Style applied to a photography archive:
+ * ink hairlines, a modular grid, monospace index numbers, and a single
+ * signal-yellow accent used as a marker block. No rounded corners, no
+ * shadows, no blur, no gradients — structure carries the whole design.
+ *
+ * Distinct from the three existing templates:
+ *   editorial   — warm paper, Fraunces serif, asymmetric magazine grid
+ *   skeuomorphic— brushed metal, photo mats, film sprockets (tactile)
+ *   blue-hour   — full-bleed screening room, deep sea blue
+ *
+ * Scoped entirely under `:root[data-style='swiss-grid']`, with light
+ * (paper + ink) and dark (ink + paper) palettes for every page.
+ */
+
+/* ===== 1. Light Mode Tokens: 纸白 + 墨黑 + 信号黄 ===== */
+:root[data-style='swiss-grid'],
+:root[data-style='swiss-grid'][data-theme='light'] {
+  --color-bg: #f4f4f0;
+  --color-surface: #ecece7;
+  --color-soft: #e4e4de;
+  --color-text: #111111;
+  --color-muted: #595955;
+  --color-line: #111111;
+  --color-line-strong: #111111;
+  --color-accent: #111111;
+  --color-accent-hover: #000000;
+  --color-accent-soft: rgba(255, 213, 0, 0.5);
+  --color-on-accent: #ffd500;
+  --hairline: 1px solid var(--color-line);
+  --tpl-radius: 0px;
+  --tpl-card-radius: 0px;
+
+  --sg-signal: #ffd500;
+  --sg-ink: #111111;
+  --sg-paper: #f4f4f0;
+  --sg-rule: 1px solid var(--color-line);
+  --sg-rule-heavy: 2px solid var(--color-line);
+  --sg-band-bg: #111111;
+  --sg-band-fg: #f4f4f0;
+
+  --font-display: 'Manrope Variable', 'Manrope', system-ui, sans-serif;
+  --font-body: 'Manrope Variable', 'Manrope', system-ui, sans-serif;
+  --content-width: 1440px;
+  --page-pad: clamp(1rem, 3vw, 2.5rem);
+  scroll-padding-top: 6rem;
+}
+
+/* ===== 2. Dark Mode Tokens: 墨黑 + 纸白 + 信号黄 ===== */
+@media (prefers-color-scheme: dark) {
+  :root[data-style='swiss-grid']:not([data-theme='light']) {
+    --color-bg: #0d0d0d;
+    --color-surface: #161616;
+    --color-soft: #1e1e1e;
+    --color-text: #f4f4f0;
+    --color-muted: #a2a29c;
+    --color-line: #484843;
+    --color-line-strong: #76766f;
+    --color-accent: #f4f4f0;
+    --color-accent-hover: #ffffff;
+    --color-accent-soft: rgba(255, 213, 0, 0.3);
+    --color-on-accent: #111111;
+    --hairline: 1px solid var(--color-line);
+
+    --sg-ink: #f4f4f0;
+    --sg-paper: #0d0d0d;
+    --sg-band-bg: #f4f4f0;
+    --sg-band-fg: #0d0d0d;
+  }
+}
+
+:root[data-style='swiss-grid'][data-theme='dark'] {
+  --color-bg: #0d0d0d;
+  --color-surface: #161616;
+  --color-soft: #1e1e1e;
+  --color-text: #f4f4f0;
+  --color-muted: #a2a29c;
+  --color-line: #484843;
+  --color-line-strong: #76766f;
+  --color-accent: #f4f4f0;
+  --color-accent-hover: #ffffff;
+  --color-accent-soft: rgba(255, 213, 0, 0.3);
+  --color-on-accent: #111111;
+  --hairline: 1px solid var(--color-line);
+
+  --sg-ink: #f4f4f0;
+  --sg-paper: #0d0d0d;
+  --sg-band-bg: #f4f4f0;
+  --sg-band-fg: #0d0d0d;
+}
+
+/* ===== 3. 排版基础：无衬线重字重 + 等宽标注 ===== */
+:root[data-style='swiss-grid'] :is(h1, h2, h3) {
+  font-family: var(--font-display);
+  font-variation-settings: normal;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 0.98;
+  text-wrap: balance;
+}
+
+:root[data-style='swiss-grid'] h1 {
+  font-size: clamp(2.5rem, 6.6vw, 5.4rem);
+}
+
+:root[data-style='swiss-grid'] h2 {
+  font-size: clamp(1.85rem, 4vw, 3.1rem);
+}
+
+:root[data-style='swiss-grid'] h3 {
+  font-size: 1.15rem;
+  line-height: 1.2;
+}
+
+/* 英文展示标题统一大写；中文标题不受影响 */
+:root[data-style='swiss-grid'] :is(.pf-hero-title, .hero h1),
+:root[data-style='swiss-grid'] .page-head:not(.article-head) h1 {
+  text-transform: uppercase;
+}
+
+/* 去掉全站链接的渐变下划线，改为信号黄马克笔 */
+:root[data-style='swiss-grid'] a:not(.brand, .button, .no-sweep) {
+  background-image: none;
+  transition: color 140ms linear;
+}
+
+:root[data-style='swiss-grid'] a:not(.brand, .button, .no-sweep):hover {
+  color: var(--color-text);
+}
+
+/* 标题里的强调词 → 信号黄色块 */
+:root[data-style='swiss-grid'] :is(.pf-hero-title, .page-head h1) span[style*='--color-accent'] {
+  background: var(--sg-signal);
+  color: #111111 !important;
+  padding-inline: 0.14em;
+  box-decoration-break: clone;
+}
+
+:root[data-style='swiss-grid'] :is(code, pre) {
+  border-radius: 0;
+}
+
+:root[data-style='swiss-grid'] ::-webkit-scrollbar {
+  width: 8px;
+}
+
+:root[data-style='swiss-grid'] ::-webkit-scrollbar-thumb {
+  background: var(--color-text);
+  border-radius: 0;
+}
+
+/* ===== 4. 顶栏：墨线表格 + 编号导航 ===== */
+:root[data-style='swiss-grid'] .site-header {
+  background: var(--color-bg);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-bottom: var(--sg-rule-heavy);
+}
+
+:root[data-style='swiss-grid'] .site-header-inner {
+  width: min(var(--content-width), calc(100% - var(--page-pad) * 2));
+  padding-block: 0.9rem;
+  gap: 1.5rem;
+}
+
+:root[data-style='swiss-grid'] .brand {
+  gap: 0.6rem;
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+/* 品牌标记：信号黄方块 */
+:root[data-style='swiss-grid'] .brand-mark {
+  width: 0.78rem;
+  height: 0.78rem;
+  border: 1px solid var(--color-line);
+  background: var(--sg-signal);
+}
+
+:root[data-style='swiss-grid'] .site-nav {
+  counter-reset: sg-nav;
+  justify-content: flex-start;
+  gap: 0;
+}
+
+:root[data-style='swiss-grid'] .site-nav a {
+  counter-increment: sg-nav;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.42rem;
+  padding: 0.45rem 0.85rem;
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: 0.86rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  background-image: none;
+}
+
+:root[data-style='swiss-grid'] .site-nav a::before {
+  content: counter(sg-nav, decimal-leading-zero);
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 500;
+}
+
+:root[data-style='swiss-grid'] .site-nav a:hover {
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+:root[data-style='swiss-grid'] .site-nav a[aria-current='page'] {
+  background: var(--color-text);
+  color: var(--color-on-accent);
+  background-size: auto;
+}
+
+:root[data-style='swiss-grid'] .site-nav a[aria-current='page']::before {
+  color: inherit;
+}
+
+/* 控件：方角、墨线、无模糊 */
+:root[data-style='swiss-grid'] :is(.style-switcher-btn, .theme-toggle) {
+  border: var(--sg-rule);
+  border-radius: 0;
+  background: var(--color-bg);
+  box-shadow: none;
+}
+
+:root[data-style='swiss-grid'] :is(.style-switcher-btn, .theme-toggle):hover,
+:root[data-style='swiss-grid'] .style-switcher.is-open .style-switcher-btn {
+  background: var(--color-text);
+  border-color: var(--color-text);
+  color: var(--color-on-accent);
+}
+
+:root[data-style='swiss-grid'] .theme-toggle span {
+  border-radius: 0;
+}
+
+:root[data-style='swiss-grid'] .style-switcher-menu {
+  border: var(--sg-rule);
+  border-radius: 0;
+  background: var(--color-bg);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
+}
+
+:root[data-style='swiss-grid'] .style-option {
+  border-radius: 0;
+}
+
+:root[data-style='swiss-grid'] .style-option:hover {
+  background: var(--color-surface);
+  border-color: var(--color-line);
+}
+
+:root[data-style='swiss-grid'] .style-option.is-active {
+  background: var(--sg-signal);
+  border-color: var(--color-line);
+  color: #111111;
+}
+
+:root[data-style='swiss-grid']
+  .style-option.is-active
+  :is(.style-option-desc, .style-option-en, .style-option-meta) {
+  color: #111111;
+}
+
+:root[data-style='swiss-grid'] .style-swatch {
+  border-radius: 0;
+}
+
+:root[data-style='swiss-grid'] .style-option-default {
+  border-radius: 0;
+  background: var(--color-text);
+  color: var(--color-on-accent);
+}
+
+/* ===== 5. 首页 Hero：海报式分栏 + 规格表 ===== */
+:root[data-style='swiss-grid'] .home {
+  font-family: var(--font-body);
+}
+
+:root[data-style='swiss-grid'] .pf-cursor {
+  border-radius: 0;
+  background: transparent;
+  border: 1px solid var(--color-text);
+  mix-blend-mode: normal;
+  /* 尺寸不再做过渡：避免每帧触发布局，点击与悬停反馈也更干脆 */
+  transition: opacity 120ms linear;
+  /* 光标每帧改写 left/top，隔离它的布局，避免牵连整页重排 */
+  contain: layout style;
+}
+
+/* 悬停：空心取景框，不遮挡文字 */
+:root[data-style='swiss-grid'] .pf-cursor.hover {
+  width: 30px;
+  height: 30px;
+  background: transparent;
+  border: 2px solid var(--sg-signal);
+  box-shadow: 0 0 0 1px rgba(17, 17, 17, 0.55);
+}
+
+/* 查看：空心取景框 + 框外标签，照片与下方标题都保持可见 */
+:root[data-style='swiss-grid'] .pf-cursor.view {
+  width: 92px;
+  height: 92px;
+  background: transparent;
+  border: 1px solid #ffffff;
+  box-shadow:
+    0 0 0 1px rgba(17, 17, 17, 0.6),
+    inset 0 0 0 1px rgba(17, 17, 17, 0.6);
+}
+
+:root[data-style='swiss-grid'] .pf-cursor.view::after {
+  content: 'VIEW';
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 3px 6px;
+  background: var(--sg-signal);
+  color: #111111;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  white-space: nowrap;
+  mix-blend-mode: normal;
+}
+
+/*
+ * 自定义光标启用后（首页首次 mousemove 会给 .home 加 has-custom-cursor），
+ * 全页隐藏原生指针：链接与按钮的 UA 手型光标会覆盖继承值，必须显式声明，
+ * 否则会出现「自定义光标 + 原生手型」两个指针。
+ */
+:root[data-style='swiss-grid']:has(.home.has-custom-cursor),
+:root[data-style='swiss-grid']:has(.home.has-custom-cursor) :is(a, button, [role='button']) {
+  cursor: none;
+}
+
+/*
+ * 灯箱打开期间把自定义光标压回小方块：点击卡片不会触发 mouseleave，
+ * VIEW 取景框会一直挂在画面上。深色放映室上改用白边 + 深色描边。
+ */
+:root[data-style='swiss-grid'] .home:has(~ .pf-lightbox.active) .pf-cursor,
+:root[data-style='swiss-grid'] .home:has(~ .pf-lightbox.active) .pf-cursor:is(.hover, .view) {
+  width: 10px;
+  height: 10px;
+  background: transparent;
+  border: 1px solid #ffffff;
+  box-shadow: 0 0 0 1px rgba(17, 17, 17, 0.65);
+}
+
+:root[data-style='swiss-grid'] .home:has(~ .pf-lightbox.active) .pf-cursor::after {
+  content: none;
+}
+
+:root[data-style='swiss-grid'] #profile {
+  min-height: 0;
+  padding: 0;
+  border-bottom: var(--sg-rule-heavy);
+}
+
+:root[data-style='swiss-grid'] #profile > div.mx-auto {
+  max-width: none;
+  width: 100%;
+  gap: 0;
+}
+
+:root[data-style='swiss-grid'] #profile > div.mx-auto > div:first-child,
+:root[data-style='swiss-grid'] #profile > div.mx-auto > div:last-child {
+  padding: clamp(2rem, 5vw, 4.25rem) var(--page-pad);
+}
+
+:root[data-style='swiss-grid'] #profile > div.mx-auto > div:last-child {
+  border-top: var(--sg-rule);
+}
+
+@media (min-width: 1024px) {
+  :root[data-style='swiss-grid'] #profile > div.mx-auto {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  :root[data-style='swiss-grid'] #profile > div.mx-auto > div:first-child {
+    grid-column: span 7;
+    border-right: var(--sg-rule);
+  }
+
+  :root[data-style='swiss-grid'] #profile > div.mx-auto > div:last-child {
+    grid-column: span 5;
+    border-top: 0;
+  }
+}
+
+/* 顶部小标：方块 + 等宽字 */
+:root[data-style='swiss-grid'] #profile .mb-8 {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+}
+
+:root[data-style='swiss-grid'] #profile .mb-8 > span:first-child {
+  width: 0.7rem;
+  height: 0.7rem;
+  background: var(--sg-signal);
+  border: 1px solid var(--color-line);
+}
+
+:root[data-style='swiss-grid'] .pf-hero-title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(2.4rem, 6.4vw, 5.2rem);
+  line-height: 0.94;
+  letter-spacing: -0.04em;
+}
+
+/* 行内 style="font-style: italic" 需要 !important 才能覆盖 */
+:root[data-style='swiss-grid'] .pf-hero-title span {
+  font-style: normal !important;
+}
+
+:root[data-style='swiss-grid'] #profile p {
+  max-width: 34rem;
+  line-height: 1.8;
+}
+
+/* 三组数字 → 规格表 */
+:root[data-style='swiss-grid'] #profile .mt-8 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  margin-top: clamp(2rem, 4vw, 3rem);
+  border-top: var(--sg-rule);
+  border-left: var(--sg-rule);
+}
+
+:root[data-style='swiss-grid'] #profile .mt-8 > div {
+  padding: 0.95rem 1rem 1.05rem;
+  border-right: var(--sg-rule);
+  border-bottom: var(--sg-rule);
+}
+
+:root[data-style='swiss-grid'] #profile .mt-8 > div .pf-serif {
+  font-family: var(--font-mono);
+  font-size: clamp(1.35rem, 2.2vw, 1.9rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+:root[data-style='swiss-grid'] #profile .mt-8 > div .pf-serif span {
+  font-style: normal;
+  color: var(--color-text);
+}
+
+:root[data-style='swiss-grid'] #profile .mt-8 > div > div:last-child {
+  margin-top: 0.35rem;
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.2em;
+}
+
+/* 肖像：无渐变、无缩放，落在网格里 */
+:root[data-style='swiss-grid'] .pf-portrait::after {
+  display: none;
+}
+
+:root[data-style='swiss-grid'] .pf-portrait > div:first-child {
+  max-width: none;
+  margin: 0;
+  border: var(--sg-rule);
+}
+
+:root[data-style='swiss-grid'] .pf-portrait img,
+:root[data-style='swiss-grid'] .pf-portrait.in-view img {
+  transform: none;
+  transition: none;
+}
+
+:root[data-style='swiss-grid'] .pf-portrait > div:last-child {
+  left: 0;
+  bottom: 0;
+  padding: 0.5rem 0.8rem;
+  border: 0;
+  border-top: var(--sg-rule);
+  border-right: var(--sg-rule);
+  background: var(--sg-band-bg);
+  color: var(--sg-band-fg);
+}
+
+:root[data-style='swiss-grid'] .pf-portrait > div:last-child > div:first-child {
+  color: inherit;
+  font-family: var(--font-mono);
+  opacity: 0.7;
+}
+
+:root[data-style='swiss-grid'] .pf-portrait > div:last-child .pf-serif {
+  font-family: var(--font-mono);
+  font-weight: 600;
+}
+
+/* 滚动提示：改为左下角等宽标注 */
+:root[data-style='swiss-grid'] #profile > .absolute {
+  left: var(--page-pad);
+  bottom: 1rem;
+  transform: none;
+  flex-direction: row;
+  gap: 0.6rem;
+}
+
+:root[data-style='swiss-grid'] .pf-scroll-hint {
+  width: 2.5rem;
+  height: 1px;
+  background: var(--color-text);
+  animation: none;
+}
+
+/* ===== 6. 跑马灯 → 反色墨带 ===== */
+:root[data-style='swiss-grid'] .pf-marquee {
+  padding-block: 0.85rem;
+  border: 0;
+  border-bottom: var(--sg-rule-heavy);
+  background: var(--sg-band-bg);
+  color: var(--sg-band-fg);
+}
+
+:root[data-style='swiss-grid'] .pf-marquee-track {
+  display: flex;
+  width: max-content;
+  min-width: 200%;
+  font-family: var(--font-mono);
+  font-size: clamp(0.82rem, 1.1vw, 0.95rem);
+  font-style: normal;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  /* 独立合成层：跑马灯持续动画不再牵连下方内容重绘 */
+  will-change: transform;
+}
+
+:root[data-style='swiss-grid'] .pf-marquee-track > span {
+  flex: 1 0 auto;
+  justify-content: space-around;
+}
+
+:root[data-style='swiss-grid'] .pf-marquee-track > span > span {
+  margin-inline: clamp(1rem, 1.6vw, 1.8rem);
+}
+
+/* 分隔符 ✦ → 信号黄 */
+:root[data-style='swiss-grid'] .pf-marquee-track > span > span:nth-child(even) {
+  color: var(--sg-signal);
+}
+
+/* ===== 7. 首页各区块：通栏墨线 ===== */
+:root[data-style='swiss-grid'] .home > section {
+  padding: clamp(3rem, 6vw, 5.5rem) var(--page-pad);
+  border-top: var(--sg-rule-heavy);
+}
+
+:root[data-style='swiss-grid'] .home > section > div.mx-auto {
+  max-width: var(--content-width);
+}
+
+:root[data-style='swiss-grid'] .home section :is(.text-xs, .text-\[10px\]) {
+  font-family: var(--font-mono);
+}
+
+:root[data-style='swiss-grid'] .home section h2 {
+  margin: 0;
+  font-size: clamp(1.9rem, 4.2vw, 3.3rem);
+  line-height: 1;
+}
+
+:root[data-style='swiss-grid'] .home section h2 .italic,
+:root[data-style='swiss-grid'] .home section h2 span {
+  font-style: normal;
+}
+
+:root[data-style='swiss-grid'] .pf-nav-link {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+:root[data-style='swiss-grid'] .pf-nav-link::after {
+  height: 2px;
+  background: var(--color-text);
+  transition: none;
+}
+
+@media (min-width: 1024px) {
+  :root[data-style='swiss-grid'] #about > div.mx-auto,
+  :root[data-style='swiss-grid'] #notes > div.mx-auto {
+    gap: 0;
+  }
+
+  :root[data-style='swiss-grid'] #about > div.mx-auto > div:first-child {
+    padding-right: clamp(1.5rem, 3vw, 3rem);
+    border-right: var(--sg-rule);
+  }
+
+  :root[data-style='swiss-grid'] #about > div.mx-auto > div:last-child {
+    padding-left: clamp(1.5rem, 3vw, 3rem);
+  }
+}
+
+/* 标签：方角墨线 */
+:root[data-style='swiss-grid'] #about .flex.flex-wrap > span {
+  padding: 0.35rem 0.75rem;
+  border: var(--sg-rule);
+  border-radius: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* ===== 8. 作品：接触印相表（等分网格 + 墨线） ===== */
+:root[data-style='swiss-grid'] .pf-works {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: auto;
+  gap: 1px;
+  background: var(--color-line);
+  border: var(--sg-rule);
+}
+
+@media (min-width: 641px) {
+  :root[data-style='swiss-grid'] .pf-works {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1025px) {
+  :root[data-style='swiss-grid'] .pf-works {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+:root[data-style='swiss-grid'] .home .pf-works .pf-card:nth-child(n) {
+  grid-column: span 1;
+  grid-row: span 1;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-bg);
+  /* 悬停反色即时完成，且把重绘限制在卡片内部 */
+  transition: none;
+  contain: layout paint;
+}
+
+:root[data-style='swiss-grid'] .pf-card img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  transition: none;
+  filter: none;
+}
+
+:root[data-style='swiss-grid'] .pf-card:hover img,
+:root[data-style='swiss-grid'] .pf-card:focus-visible img {
+  transform: none;
+  filter: none;
+}
+
+/* 说明文字常驻在图下，不再依赖悬停 */
+:root[data-style='swiss-grid'] .pf-card .pf-info {
+  position: static;
+  inset: auto;
+  display: grid;
+  gap: 0.3rem;
+  padding: 0.8rem 0.9rem 1rem;
+  background: none;
+  color: var(--color-text);
+  opacity: 1;
+}
+
+:root[data-style='swiss-grid'] .pf-card .pf-info > div {
+  margin: 0;
+  transform: none;
+  transition: none;
+  opacity: 1;
+}
+
+:root[data-style='swiss-grid'] .pf-card .pf-info > div:first-child {
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.16em;
+}
+
+:root[data-style='swiss-grid'] .pf-card .pf-info > .pf-serif {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+:root[data-style='swiss-grid'] .pf-card .pf-info > div:last-child {
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+}
+
+/*
+ * 悬停：整格反色。
+ * 选择器必须与上方基础规则同构（保留 .home .pf-works :nth-child），
+ * 否则会被 :nth-child / :first-child 的更高特异性盖掉——那正是
+ * “悬停时标题消失”的原因：底色没反色，文字却先变成了纸白色。
+ */
+:root[data-style='swiss-grid'] .home .pf-works .pf-card:nth-child(n):is(:hover, :focus-visible) {
+  background: var(--color-text);
+}
+
+:root[data-style='swiss-grid']
+  .home
+  .pf-works
+  .pf-card:nth-child(n):is(:hover, :focus-visible)
+  :is(.pf-info, .pf-info > div, .pf-info > .pf-serif) {
+  color: var(--color-bg);
+}
+
+:root[data-style='swiss-grid'] .pf-card:is(:hover, :focus-visible) .pf-gallery-badge {
+  background: var(--sg-signal);
+  color: #111111;
+}
+
+:root[data-style='swiss-grid'] .pf-card .pf-corner {
+  display: none;
+}
+
+:root[data-style='swiss-grid'] :is(.pf-gallery-badge, .work-card-badge) {
+  top: 0;
+  left: auto;
+  right: 0;
+  padding: 0.25rem 0.5rem;
+  border: 0;
+  border-left: var(--sg-rule);
+  border-bottom: var(--sg-rule);
+  border-radius: 0;
+  background: var(--sg-band-bg);
+  color: var(--sg-signal);
+  font-family: var(--font-mono);
+  font-weight: 600;
+  backdrop-filter: none;
+}
+
+/* ===== 9. 首页札记列表：索引行 ===== */
+:root[data-style='swiss-grid'] #notes .divide-y {
+  border-top: var(--sg-rule);
+}
+
+:root[data-style='swiss-grid'] #notes .divide-y > a {
+  display: grid;
+  grid-template-columns: 8.5rem minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 0.4rem 1.5rem;
+  padding: 1.2rem 0;
+  border-top: 0;
+  border-bottom: var(--sg-rule);
+}
+
+:root[data-style='swiss-grid'] #notes .divide-y > a > div {
+  display: contents;
+}
+
+:root[data-style='swiss-grid'] #notes .divide-y > a > div > div:first-child {
+  grid-column: 1;
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+}
+
+:root[data-style='swiss-grid'] #notes .divide-y > a h3 {
+  grid-column: 2;
+  margin: 0;
+  font-size: clamp(1.15rem, 2vw, 1.6rem);
+  line-height: 1.2;
+  transition: none;
+}
+
+:root[data-style='swiss-grid'] #notes .divide-y > a p {
+  grid-column: 2;
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 0.9rem;
+}
+
+:root[data-style='swiss-grid'] #notes .divide-y > a > span:last-child {
+  grid-column: 3;
+  grid-row: 1 / span 2;
+  align-self: center;
+  font-family: var(--font-mono);
+}
+
+/* 悬停：标题打上信号黄 */
+:root[data-style='swiss-grid'] #notes .divide-y > a:hover h3,
+:root[data-style='swiss-grid'] #notes .divide-y > a:focus-visible h3 {
+  background: var(--sg-signal);
+  color: #111111;
+  box-decoration-break: clone;
+}
+
+/* ===== 10. 内页通用：页头、按钮、标签、分页 ===== */
+:root[data-style='swiss-grid'] .section {
+  padding-block: clamp(2.5rem, 5vw, 4.5rem);
+}
+
+:root[data-style='swiss-grid'] .page-head {
+  padding-top: clamp(2.5rem, 6vw, 5rem);
+  padding-bottom: clamp(2rem, 4vw, 3rem);
+  border-bottom: var(--sg-rule-heavy);
+}
+
+:root[data-style='swiss-grid'] .page-head::after,
+:root[data-style='swiss-grid'] .split-overview > div:first-child::after {
+  display: none;
+}
+
+:root[data-style='swiss-grid'] .page-head h1,
+:root[data-style='swiss-grid'] .prose-grid h2,
+:root[data-style='swiss-grid'] .section-heading h2,
+:root[data-style='swiss-grid'] .article-head h1,
+:root[data-style='swiss-grid'] .hero h1 {
+  max-width: none;
+}
+
+:root[data-style='swiss-grid'] .article-head h1 {
+  font-size: clamp(2rem, 4vw, 3.4rem);
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+}
+
+/* 小标：方块 + 等宽 */
+:root[data-style='swiss-grid'] .eyebrow {
+  gap: 0.55rem;
+  margin-bottom: 1.25rem;
+  color: var(--color-text);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+}
+
+:root[data-style='swiss-grid'] .eyebrow::before {
+  content: '';
+  width: 0.62rem;
+  height: 0.62rem;
+  flex: none;
+  background: var(--sg-signal);
+  border: 1px solid var(--color-line);
+}
+
+:root[data-style='swiss-grid'] .lead {
+  max-width: 46rem;
+  color: var(--color-muted);
+  font-size: clamp(1rem, 1.3vw, 1.12rem);
+  line-height: 1.8;
+}
+
+:root[data-style='swiss-grid'] .entry-meta {
+  gap: 0.35rem 1.1rem;
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+}
+
+:root[data-style='swiss-grid'] .button {
+  border: var(--sg-rule);
+  border-radius: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  transition:
+    background-color 140ms linear,
+    color 140ms linear;
+}
+
+:root[data-style='swiss-grid'] .button:hover {
+  background: var(--color-text);
+  color: var(--color-on-accent);
+}
+
+:root[data-style='swiss-grid'] .text-link {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  border-bottom: var(--sg-rule);
+  padding-bottom: 0.1rem;
+}
+
+:root[data-style='swiss-grid'] :is(.tag-cloud a, .tech-list li, .pagination a) {
+  border: var(--sg-rule);
+  border-radius: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  transition:
+    background-color 140ms linear,
+    color 140ms linear;
+}
+
+:root[data-style='swiss-grid'] :is(.tag-cloud a, .pagination a):hover {
+  background: var(--color-text);
+  border-color: var(--color-text);
+  color: var(--color-on-accent);
+}
+
+:root[data-style='swiss-grid'] .pagination {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.08em;
+}
+
+:root[data-style='swiss-grid'] .pagination-status {
+  color: var(--color-muted);
+}
+
+/* ===== 11. 作品集页 (/works/)：编号索引行 ===== */
+:root[data-style='swiss-grid'] .work-list {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  counter-reset: sg-work;
+  border-top: var(--sg-rule);
+}
+
+:root[data-style='swiss-grid'] .work-card {
+  counter-increment: sg-work;
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 15rem) minmax(0, 1fr);
+  align-items: start;
+  gap: 1.5rem;
+  padding: 1.5rem 0;
+  border: 0;
+  border-bottom: var(--sg-rule);
+  border-radius: 0;
+  background: transparent;
+  transition: none;
+}
+
+:root[data-style='swiss-grid'] .work-card::before {
+  content: counter(sg-work, decimal-leading-zero);
+  padding-top: 0.3rem;
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+:root[data-style='swiss-grid'] .work-card:hover {
+  border-color: var(--color-line);
+  transform: none;
+}
+
+:root[data-style='swiss-grid'] .work-card-media {
+  border: var(--sg-rule);
+  border-bottom: var(--sg-rule);
+  border-radius: 0;
+}
+
+:root[data-style='swiss-grid'] .work-card-media img,
+:root[data-style='swiss-grid'] .work-card:hover .work-card-media img {
+  transform: none;
+  transition: none;
+}
+
+:root[data-style='swiss-grid'] .work-card-body {
+  padding: 0;
+}
+
+:root[data-style='swiss-grid'] .work-card h2 {
+  max-width: none;
+  margin-bottom: 0.5rem;
+  font-size: clamp(1.3rem, 2.2vw, 1.9rem);
+  line-height: 1.15;
+}
+
+:root[data-style='swiss-grid'] .work-card:hover h2 a {
+  background: var(--sg-signal);
+  color: #111111;
+  box-decoration-break: clone;
+}
+
+/* ===== 12. 作品详情 (/works/[slug])：规格表 + 接触印相 ===== */
+:root[data-style='swiss-grid'] .article-image-trigger {
+  margin-top: clamp(1.5rem, 3vw, 2.5rem);
+  border: var(--sg-rule);
+  background: var(--color-surface);
+}
+
+:root[data-style='swiss-grid'] .article-image {
+  margin-top: 0;
+  border: 0;
+  border-radius: 0;
+}
+
+/* EXIF → 规格表 */
+:root[data-style='swiss-grid'] .work-exif-bar {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  gap: 1px;
+  margin-top: clamp(1.5rem, 3vw, 2.25rem);
+  padding: 0;
+  border: var(--sg-rule);
+  border-radius: 0;
+  background: var(--color-line);
+}
+
+:root[data-style='swiss-grid'] .work-exif-item {
+  gap: 0.3rem;
+  padding: 0.75rem 0.9rem;
+  background: var(--color-bg);
+}
+
+:root[data-style='swiss-grid'] .work-exif-item dt {
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.16em;
+}
+
+:root[data-style='swiss-grid'] .work-exif-item dd {
+  color: var(--color-text);
+  font-family: var(--font-mono);
+  font-size: 0.86rem;
+  font-weight: 500;
+}
+
+:root[data-style='swiss-grid'] .work-gallery-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--color-line);
+  border: var(--sg-rule);
+}
+
+@media (min-width: 900px) {
+  :root[data-style='swiss-grid'] .work-gallery-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+:root[data-style='swiss-grid'] .work-gallery-item {
+  border: 0;
+  border-radius: 0;
+  background: var(--color-bg);
+}
+
+:root[data-style='swiss-grid'] .work-gallery-item img,
+:root[data-style='swiss-grid'] .work-gallery-item:hover img {
+  transform: none;
+  transition: none;
+}
+
+:root[data-style='swiss-grid'] .work-gallery-item:hover {
+  outline: 2px solid var(--sg-signal);
+  outline-offset: -2px;
+}
+
+/* ===== 13. 博客索引、标签页与博文 ===== */
+:root[data-style='swiss-grid'] .entry-list {
+  gap: 0;
+  border-top: var(--sg-rule);
+}
+
+:root[data-style='swiss-grid'] .entry-card {
+  display: grid;
+  grid-template-columns: 11rem minmax(0, 1fr);
+  grid-template-areas:
+    'meta title'
+    'meta desc';
+  gap: 0.45rem 2rem;
+  align-content: start;
+  min-height: 0;
+  padding: 1.5rem 0;
+  border: 0;
+  border-bottom: var(--sg-rule);
+  border-radius: 0;
+  background: transparent;
+  transition: none;
+}
+
+:root[data-style='swiss-grid'] .entry-card .entry-meta {
+  grid-area: meta;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin: 0;
+}
+
+:root[data-style='swiss-grid'] .entry-card h2 {
+  grid-area: title;
+  max-width: none;
+  margin: 0;
+  font-size: clamp(1.25rem, 2.1vw, 1.75rem);
+  line-height: 1.2;
+}
+
+:root[data-style='swiss-grid'] .entry-card p {
+  grid-area: desc;
+  margin: 0;
+}
+
+:root[data-style='swiss-grid'] .entry-card:hover {
+  border-color: var(--color-line);
+  transform: none;
+}
+
+:root[data-style='swiss-grid'] .entry-card:hover h2 a {
+  background: var(--sg-signal);
+  color: #111111;
+  box-decoration-break: clone;
+}
+
+/* 侧栏与目录：墨线分隔 */
+@media (min-width: 761px) {
+  :root[data-style='swiss-grid'] :is(.content-index, .article-layout) {
+    gap: 0;
+  }
+
+  :root[data-style='swiss-grid'] :is(.index-sidebar, .article-toc) {
+    padding-right: clamp(1.5rem, 3vw, 3rem);
+    border-right: var(--sg-rule);
+  }
+
+  :root[data-style='swiss-grid'] .content-index > div:last-child,
+  :root[data-style='swiss-grid'] .article-layout:has(> .article-toc) > .prose {
+    padding-left: clamp(1.5rem, 3vw, 3rem);
+  }
+}
+
+:root[data-style='swiss-grid'] :is(.index-sidebar, .article-toc) {
+  top: 6.5rem;
+}
+
+:root[data-style='swiss-grid'] .article-toc nav {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+}
+
+:root[data-style='swiss-grid'] .article-toc a {
+  padding: 0.5rem 0;
+  border-bottom: var(--sg-rule);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+:root[data-style='swiss-grid'] .article-toc a:hover {
+  background: var(--sg-signal);
+  color: #111111;
+}
+
+:root[data-style='swiss-grid'] .prose {
+  max-width: min(100%, 72ch);
+  font-size: clamp(1rem, 1.1vw, 1.06rem);
+  min-width: 0;
+}
+
+:root[data-style='swiss-grid'] .prose :is(p, li) {
+  color: var(--color-text);
+  line-height: 1.95;
+}
+
+:root[data-style='swiss-grid'] .prose :is(h2, h3) {
+  max-width: none;
+  padding-top: 1.2rem;
+  border-top: var(--sg-rule);
+}
+
+:root[data-style='swiss-grid'] .prose :is(h2, h3):first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+:root[data-style='swiss-grid'] .prose h2 {
+  font-size: clamp(1.45rem, 2.2vw, 1.95rem);
+  line-height: 1.2;
+}
+
+:root[data-style='swiss-grid'] .prose h3 {
+  font-size: 1.15rem;
+  line-height: 1.3;
+}
+
+:root[data-style='swiss-grid'] .prose a {
+  font-weight: 600;
+  border-bottom: var(--sg-rule);
+}
+
+:root[data-style='swiss-grid'] .prose a:hover {
+  background: var(--sg-signal);
+  color: #111111;
+}
+
+:root[data-style='swiss-grid'] .prose pre {
+  border: var(--sg-rule);
+  background: var(--color-surface);
+}
+
+:root[data-style='swiss-grid'] .code-copy {
+  border: var(--sg-rule);
+  border-radius: 0;
+  background: var(--color-bg);
+  font-family: var(--font-mono);
+}
+
+:root[data-style='swiss-grid'] .post-nav {
+  gap: 1px;
+  background: var(--color-line);
+  border: var(--sg-rule);
+}
+
+:root[data-style='swiss-grid'] .post-nav > * {
+  background: var(--color-bg);
+}
+
+:root[data-style='swiss-grid'] .post-nav a {
+  transition:
+    background-color 140ms linear,
+    color 140ms linear;
+}
+
+:root[data-style='swiss-grid'] .post-nav a:hover {
+  background: var(--color-text);
+}
+
+:root[data-style='swiss-grid'] .post-nav a:hover :is(.post-nav-label, .post-nav-title) {
+  color: var(--color-bg);
+}
+
+:root[data-style='swiss-grid'] .post-nav-label,
+:root[data-style='swiss-grid'] .related-list time {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+}
+
+:root[data-style='swiss-grid'] .post-nav-title,
+:root[data-style='swiss-grid'] .related-list a {
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+
+:root[data-style='swiss-grid'] .related-list {
+  border-top: var(--sg-rule);
+}
+
+:root[data-style='swiss-grid'] .related-list li {
+  border-bottom: var(--sg-rule);
+}
+
+/* ===== 14. 关于页 (/about/)：三联档案卡 ===== */
+:root[data-style='swiss-grid'] .about-ledger {
+  gap: 1px;
+  background: var(--color-line);
+  border: var(--sg-rule);
+}
+
+:root[data-style='swiss-grid'] .about-ledger article {
+  min-height: 0;
+  padding: 1.5rem 1.4rem 1.75rem;
+  background: var(--color-bg);
+}
+
+:root[data-style='swiss-grid'] .about-ledger article::before {
+  display: none;
+}
+
+:root[data-style='swiss-grid'] .about-ledger span {
+  display: inline-block;
+  margin-bottom: 1.5rem;
+  padding: 0.1rem 0.4rem;
+  background: var(--sg-signal);
+  border: 1px solid var(--color-line);
+  color: #111111;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+
+:root[data-style='swiss-grid'] .about-closing {
+  border-top: var(--sg-rule-heavy);
+}
+
+:root[data-style='swiss-grid'] :is(.feature-list, .highlight-grid) {
+  gap: 1px;
+  background: var(--color-line);
+  border: var(--sg-rule);
+}
+
+:root[data-style='swiss-grid'] .feature-list article::before {
+  display: none;
+}
+
+/* ===== 15. 搜索页 (/search/) ===== */
+:root[data-style='swiss-grid'] #search {
+  max-width: none;
+  --pagefind-ui-scale: 1;
+  --pagefind-ui-primary: var(--color-text);
+  --pagefind-ui-text: var(--color-text);
+  --pagefind-ui-background: var(--color-bg);
+  --pagefind-ui-border: var(--color-line);
+  --pagefind-ui-tag: var(--color-surface);
+  --pagefind-ui-border-width: 1px;
+  --pagefind-ui-border-radius: 0;
+  --pagefind-ui-image-border-radius: 0;
+  --pagefind-ui-font: var(--font-body);
+}
+
+:root[data-style='swiss-grid'] #search :is(mark, .pagefind-ui__search-clear) {
+  background: var(--sg-signal);
+  color: #111111;
+}
+
+:root[data-style='swiss-grid'] .search-fallback {
+  border: var(--sg-rule);
+  border-radius: 0;
+  background: var(--color-surface);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+}
+
+/* ===== 16. 404 ===== */
+:root[data-style='swiss-grid'] .hero {
+  padding-block: clamp(4rem, 14svh, 9rem);
+  border-bottom: var(--sg-rule-heavy);
+}
+
+/* ===== 17. 联系区 (#contact)：信号黄海报 ===== */
+:root[data-style='swiss-grid'] #contact {
+  padding: clamp(3rem, 6vw, 5.5rem) var(--page-pad);
+  border-top: var(--sg-rule-heavy);
+  background: var(--sg-signal) !important;
+  color: #111111 !important;
+}
+
+:root[data-style='swiss-grid'] #contact > div.mx-auto {
+  max-width: var(--content-width);
+}
+
+:root[data-style='swiss-grid'] #contact .pf-contact-bg {
+  color: rgba(17, 17, 17, 0.06) !important;
+  font-family: var(--font-display);
+  font-style: normal;
+  font-weight: 800;
+}
+
+:root[data-style='swiss-grid'] #contact h2 {
+  margin: 0;
+  font-size: clamp(1.9rem, 4.4vw, 3.6rem);
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+
+:root[data-style='swiss-grid'] #contact h2 span {
+  font-style: normal;
+  color: #111111;
+}
+
+:root[data-style='swiss-grid'] #contact a[href^='mailto:'] > span:first-child {
+  width: 3.2rem;
+  height: 3.2rem;
+  border: 1px solid #111111;
+  border-radius: 0;
+  background: transparent;
+  color: #111111;
+}
+
+:root[data-style='swiss-grid'] #contact a[href^='mailto:'] > span:last-child {
+  font-family: var(--font-mono);
+  font-size: clamp(0.95rem, 1.8vw, 1.4rem);
+  overflow-wrap: anywhere;
+}
+
+:root[data-style='swiss-grid'] #contact a[href^='mailto:']:hover > span:first-child {
+  background: #111111;
+  border-color: #111111;
+  color: var(--sg-signal);
+}
+
+:root[data-style='swiss-grid'] #contact .mb-3 {
+  color: rgba(17, 17, 17, 0.62);
+  font-family: var(--font-mono);
+}
+
+:root[data-style='swiss-grid'] #contact p {
+  color: #111111;
+}
+
+:root[data-style='swiss-grid'] #contact .self-end a:hover {
+  background: #111111;
+  color: var(--sg-signal);
+}
+
+/* ===== 18. 页脚：通栏墨线 ===== */
+:root[data-style='swiss-grid'] .site-footer {
+  width: 100%;
+  padding: 1.5rem max(var(--page-pad), calc((100% - var(--content-width)) / 2));
+  border-top: var(--sg-rule-heavy);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.06em;
+}
+
+:root[data-style='swiss-grid'] .social-links a {
+  border: var(--sg-rule);
+  border-radius: 0;
+  transition:
+    background-color 140ms linear,
+    color 140ms linear;
+}
+
+:root[data-style='swiss-grid'] .social-links a:hover {
+  background: var(--color-text);
+  border-color: var(--color-text);
+  color: var(--color-on-accent);
+}
+
+/* ===== 19. 看片灯箱：纯黑放映室 + 方角控件 ===== */
+/*
+ * 性能：关闭状态下直接移出渲染树（visibility），淡入压缩到 160ms，
+ * 并提升为独立合成层——点击后立刻有反馈，不再等半秒以上的整页重绘。
+ */
+:root[data-style='swiss-grid'] .pf-lightbox {
+  background: rgba(8, 8, 8, 0.98);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  visibility: hidden;
+  will-change: opacity;
+  transition:
+    opacity 160ms linear,
+    visibility 160ms;
+  --color-accent: var(--sg-signal);
+}
+
+:root[data-style='swiss-grid'] .pf-lightbox.active {
+  visibility: visible;
+  transition-property: opacity;
+}
+
+:root[data-style='swiss-grid'] .pf-lightbox-content {
+  transition: transform 160ms ease-out;
+}
+
+:root[data-style='swiss-grid'] .pf-lightbox img {
+  box-shadow: none;
+  outline: 1px solid rgba(255, 255, 255, 0.22);
+  transition: none;
+}
+
+:root[data-style='swiss-grid'] .pf-lb-btn {
+  border-radius: 0;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  /* 不使用 transition: all，避免 transform 变化触发额外合成 */
+  transition:
+    background-color 120ms linear,
+    border-color 120ms linear,
+    color 120ms linear;
+}
+
+:root[data-style='swiss-grid'] .pf-lb-btn:hover {
+  background: var(--sg-signal);
+  border-color: var(--sg-signal);
+  color: #111111;
+  transform: none;
+}
+
+:root[data-style='swiss-grid'] .pf-lb-prev:hover,
+:root[data-style='swiss-grid'] .pf-lb-next:hover {
+  transform: translateY(-50%);
+}
+
+:root[data-style='swiss-grid'] .pf-lb-counter {
+  font-family: var(--font-mono);
+}
+
+/* ===== 20. 工作台外壳沿用同一套方角语言 ===== */
+:root[data-style='swiss-grid']
+  .adm-shell
+  :is(.adm-tpl-card, .adm-tabs, .adm-tab, .adm-btn, .adm-login-card, .adm-brand-sub) {
+  border-radius: 0;
+}
+
+/* ===== 21. 移动端适配 ===== */
+@media (max-width: 760px) {
+  :root[data-style='swiss-grid'] {
+    scroll-padding-top: 8rem;
+  }
+
+  :root[data-style='swiss-grid'] .site-header-inner {
+    gap: 0.6rem;
+  }
+
+  :root[data-style='swiss-grid'] .site-nav {
+    gap: 0;
+    padding-block: 0.25rem;
+  }
+
+  :root[data-style='swiss-grid'] .site-nav a {
+    padding: 0.4rem 0.6rem;
+  }
+
+  :root[data-style='swiss-grid'] .pf-works {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  :root[data-style='swiss-grid'] #notes .divide-y > a {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  :root[data-style='swiss-grid'] #notes .divide-y > a > div > div:first-child,
+  :root[data-style='swiss-grid'] #notes .divide-y > a h3,
+  :root[data-style='swiss-grid'] #notes .divide-y > a p {
+    grid-column: 1;
+  }
+
+  :root[data-style='swiss-grid'] #notes .divide-y > a > span:last-child {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+  }
+
+  :root[data-style='swiss-grid'] .work-card {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+
+  :root[data-style='swiss-grid'] .work-card::before {
+    padding-top: 0;
+  }
+
+  :root[data-style='swiss-grid'] .entry-card {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'meta'
+      'title'
+      'desc';
+    gap: 0.5rem;
+  }
+
+  :root[data-style='swiss-grid'] .entry-card .entry-meta {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  :root[data-style='swiss-grid'] .work-gallery-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  :root[data-style='swiss-grid'] .site-footer p {
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  :root[data-style='swiss-grid'] #profile .mt-8 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

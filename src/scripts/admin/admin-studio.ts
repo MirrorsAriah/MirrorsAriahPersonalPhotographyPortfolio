@@ -9,6 +9,13 @@ import {
   type ExtractedExif,
   type ProcessedImage,
 } from './image-processor';
+import {
+  SITE_TEMPLATES,
+  getDefaultSiteAppearance,
+  type SiteAppearanceConfig,
+  type SiteTemplateId,
+  type SiteTemplateMeta,
+} from '../../config/templates';
 
 interface AuthCapabilities {
   password: boolean;
@@ -203,7 +210,7 @@ export function initAdminStudio(): void {
     loginError: string;
     loggingIn: boolean;
     loginUsername: string;
-    activeTab: 'upload' | 'manage';
+    activeTab: 'upload' | 'manage' | 'appearance';
     preset: CompressionPreset;
     uploadMode: 'single' | 'series';
     items: UploadDraftItem[];
@@ -225,6 +232,14 @@ export function initAdminStudio(): void {
     manageSaving: boolean;
     manageResult: { commitSha: string; commitUrl: string } | null;
     editModal: EditModalState | null;
+    appearanceLoading: boolean;
+    appearanceLoaded: boolean;
+    appearanceError: string;
+    appearanceSaving: boolean;
+    appearanceConfig: SiteAppearanceConfig;
+    appearanceDraft: SiteAppearanceConfig;
+    appearanceTemplates: readonly SiteTemplateMeta[];
+    appearanceResult: { commitSha: string; commitUrl: string } | null;
   } = {
     loadingAuth: true,
     auth: null,
@@ -262,6 +277,14 @@ export function initAdminStudio(): void {
     manageSaving: false,
     manageResult: null,
     editModal: null,
+    appearanceLoading: false,
+    appearanceLoaded: false,
+    appearanceError: '',
+    appearanceSaving: false,
+    appearanceConfig: getDefaultSiteAppearance(),
+    appearanceDraft: getDefaultSiteAppearance(),
+    appearanceTemplates: SITE_TEMPLATES,
+    appearanceResult: null,
   };
 
   function revokeDraftPreview(item: UploadDraftItem): void {
@@ -676,6 +699,65 @@ export function initAdminStudio(): void {
     }
   }
 
+  function isAppearanceDirty(): boolean {
+    return (
+      state.appearanceDraft.defaultTemplate !== state.appearanceConfig.defaultTemplate ||
+      state.appearanceDraft.allowVisitorSwitch !== state.appearanceConfig.allowVisitorSwitch
+    );
+  }
+
+  async function loadAppearance(): Promise<void> {
+    state.appearanceLoading = true;
+    state.appearanceError = '';
+    render();
+    try {
+      const res = await apiJson<{
+        appearance: SiteAppearanceConfig;
+        templates: SiteTemplateMeta[];
+      }>('/api/appearance');
+      state.appearanceConfig = { ...res.appearance };
+      state.appearanceDraft = { ...res.appearance };
+      if (Array.isArray(res.templates) && res.templates.length > 0) {
+        state.appearanceTemplates = res.templates;
+      }
+      state.appearanceLoaded = true;
+    } catch (err) {
+      state.appearanceError = err instanceof Error ? err.message : '读取外观配置失败';
+    } finally {
+      state.appearanceLoading = false;
+      render();
+    }
+  }
+
+  async function saveAppearance(): Promise<void> {
+    if (state.appearanceSaving) return;
+    state.appearanceSaving = true;
+    state.appearanceError = '';
+    state.appearanceResult = null;
+    render();
+
+    try {
+      const res = await apiJson<{
+        ok: boolean;
+        appearance: SiteAppearanceConfig;
+        commitSha: string;
+        commitUrl: string;
+      }>('/api/appearance', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(state.appearanceDraft),
+      });
+      state.appearanceConfig = { ...res.appearance };
+      state.appearanceDraft = { ...res.appearance };
+      state.appearanceResult = { commitSha: res.commitSha, commitUrl: res.commitUrl };
+    } catch (err) {
+      state.appearanceError = err instanceof Error ? err.message : '保存外观配置失败';
+    } finally {
+      state.appearanceSaving = false;
+      render();
+    }
+  }
+
   function renderHeader(): string {
     const isDark = document.documentElement.dataset.theme === 'dark';
     const auth = state.auth;
@@ -695,6 +777,9 @@ export function initAdminStudio(): void {
               </button>
               <button type="button" class="adm-tab ${state.activeTab === 'manage' ? 'is-active' : ''}" data-action="switch-tab" data-tab="manage">
                 已发布作品${state.dirtyPaths.size + state.deletedPaths.size > 0 ? ` · ${state.dirtyPaths.size + state.deletedPaths.size} 变更` : ''}
+              </button>
+              <button type="button" class="adm-tab ${state.activeTab === 'appearance' ? 'is-active' : ''}" data-action="switch-tab" data-tab="appearance">
+                外观模板${isAppearanceDirty() ? ' · 未保存' : ''}
               </button>
             </nav>
           `
@@ -1453,6 +1538,113 @@ export function initAdminStudio(): void {
     `;
   }
 
+  function renderAppearanceTab(): string {
+    const dirty = isAppearanceDirty();
+    const templates = state.appearanceTemplates;
+
+    return `
+      <section class="adm-panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;">
+          <div>
+            <h2 style="margin:0;font-size:1.3rem;">全站前端风格模板</h2>
+            <p style="margin:0.35rem 0 0;font-size:0.84rem;color:var(--color-muted);">
+              设置所有新访客默认看到的前端模板；访客端可 0ms 即时热切换体验，修改全站默认后将通过 GitHub 自动部署（约 1 分钟全网生效）。
+            </p>
+          </div>
+          <button type="button" class="adm-btn adm-btn--sm" data-action="reload-appearance" ${state.appearanceLoading ? 'disabled' : ''}>
+            ${state.appearanceLoading ? '同步中...' : '刷新远端配置'}
+          </button>
+        </div>
+
+        ${state.appearanceError ? `<div class="adm-alert adm-alert--error">${esc(state.appearanceError)}</div>` : ''}
+        ${
+          state.appearanceResult
+            ? `
+          <div class="adm-alert adm-alert--success">
+            全站默认模板配置已提交至 GitHub（<a href="${esc(state.appearanceResult.commitUrl)}" target="_blank" rel="noopener noreferrer" style="text-decoration:underline;">Commit ${esc(state.appearanceResult.commitSha.slice(0, 7))}</a>），Netlify 将在约 1 分钟内自动完成构建部署。
+          </div>
+        `
+            : ''
+        }
+
+        <div class="adm-tpl-grid">
+          ${templates
+            .map((tpl) => {
+              const isSelected = state.appearanceDraft.defaultTemplate === tpl.id;
+              const isLiveDefault = state.appearanceConfig.defaultTemplate === tpl.id;
+              return `
+                <article class="adm-tpl-card ${isSelected ? 'is-selected' : ''}">
+                  <div class="adm-tpl-swatches" aria-hidden="true">
+                    ${tpl.swatches.map((c) => `<span class="adm-tpl-swatch" style="background:${esc(c)}"></span>`).join('')}
+                  </div>
+                  <div class="adm-tpl-head">
+                    <div>
+                      <strong>${esc(tpl.name)}</strong>
+                      <span class="adm-tpl-en">${esc(tpl.englishName)}</span>
+                    </div>
+                    ${
+                      isLiveDefault
+                        ? '<span class="adm-tpl-badge is-live">当前全站默认</span>'
+                        : isSelected
+                          ? '<span class="adm-tpl-badge">待保存</span>'
+                          : ''
+                    }
+                  </div>
+                  <p class="adm-tpl-desc">${esc(tpl.description)}</p>
+                  <div class="adm-tpl-meta">${esc(tpl.layoutBadge)} · v${esc(tpl.version)}</div>
+                  <div class="adm-tpl-actions">
+                    <button
+                      type="button"
+                      class="adm-btn adm-btn--sm ${isSelected ? 'adm-btn--primary' : ''}"
+                      data-action="select-template"
+                      data-template-id="${esc(tpl.id)}"
+                    >
+                      ${isSelected ? '已选为默认' : '设为全站默认'}
+                    </button>
+                    <a
+                      href="/?style=${encodeURIComponent(tpl.id)}"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="adm-btn adm-btn--sm"
+                    >
+                      热预览 ↗
+                    </a>
+                  </div>
+                </article>
+              `;
+            })
+            .join('')}
+        </div>
+
+        <label class="adm-switch-row">
+          <input
+            type="checkbox"
+            data-action="toggle-visitor-switch"
+            ${state.appearanceDraft.allowVisitorSwitch ? 'checked' : ''}
+          />
+          <span>
+            <strong>允许访客在站点顶栏热切换前端风格</strong>
+            <small>开启后顶栏会显示风格切换器，访客可 0ms 切换不同模板并记住于浏览器本地；关闭后将隐藏顶栏入口，统一按全站默认展示。</small>
+          </span>
+        </label>
+
+        <div class="adm-publish-bar" style="margin-top:0.25rem;">
+          <span style="font-size:0.82rem;color:var(--color-muted);">
+            已注册 ${templates.length} 套模板 · 后续在 <code>src/config/templates.ts</code> 注册新模板后会自动出现在此处与站点顶栏。
+          </span>
+          <button
+            type="button"
+            class="adm-btn adm-btn--primary"
+            data-action="save-appearance"
+            ${!dirty || state.appearanceSaving ? 'disabled' : ''}
+          >
+            ${state.appearanceSaving ? '提交保存中...' : '保存并部署全站默认模板'}
+          </button>
+        </div>
+      </section>
+    `;
+  }
+
   function render(): void {
     const content = state.loadingAuth
       ? '<p style="padding:3rem 0;text-align:center;color:var(--color-muted);">正在验证管理员会话...</p>'
@@ -1460,7 +1652,9 @@ export function initAdminStudio(): void {
         ? renderLogin()
         : state.activeTab === 'upload'
           ? renderUploadTab()
-          : renderManageTab();
+          : state.activeTab === 'manage'
+            ? renderManageTab()
+            : renderAppearanceTab();
 
     root!.innerHTML = `
       ${renderHeader()}
@@ -1568,6 +1762,12 @@ export function initAdminStudio(): void {
         item.selected = target.checked;
         render();
       }
+      return;
+    }
+    if (target instanceof HTMLInputElement && target.dataset.action === 'toggle-visitor-switch') {
+      state.appearanceDraft.allowVisitorSwitch = target.checked;
+      state.appearanceResult = null;
+      render();
       return;
     }
     if (target instanceof HTMLInputElement && target.dataset.action === 'modal-add-photos') {
@@ -1687,12 +1887,32 @@ export function initAdminStudio(): void {
         break;
       }
       case 'switch-tab': {
-        const tab = el.dataset.tab as 'upload' | 'manage';
+        const tab = el.dataset.tab as 'upload' | 'manage' | 'appearance';
         state.activeTab = tab;
         render();
         if (tab === 'manage' && !state.manageLoaded && !state.manageLoading) {
           void loadWorks();
         }
+        if (tab === 'appearance' && !state.appearanceLoaded && !state.appearanceLoading) {
+          void loadAppearance();
+        }
+        break;
+      }
+      case 'reload-appearance': {
+        void loadAppearance();
+        break;
+      }
+      case 'select-template': {
+        const tplId = el.dataset.templateId as SiteTemplateId | undefined;
+        if (tplId) {
+          state.appearanceDraft.defaultTemplate = tplId;
+          state.appearanceResult = null;
+          render();
+        }
+        break;
+      }
+      case 'save-appearance': {
+        void saveAppearance();
         break;
       }
       case 'set-upload-mode': {

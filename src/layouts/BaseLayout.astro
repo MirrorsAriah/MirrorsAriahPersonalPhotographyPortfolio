@@ -4,12 +4,20 @@ import '@fontsource-variable/manrope';
 import '@fontsource-variable/jetbrains-mono/wght.css';
 import '../styles/global.css';
 import '../styles/home.css';
+import '../styles/templates/index.css';
+import '../styles/templates/editorial.css';
+import '../styles/templates/skeuomorphic.css';
+import '../styles/templates/blue-hour.css';
+import '../styles/templates/swiss-grid.css';
 import { ClientRouter } from 'astro:transitions';
 import { withBase } from '../lib/url';
 import { SITE, NAV_ITEMS } from '../consts';
+import { getDefaultSiteAppearance } from '../config/templates';
+import AppearanceInit from '../components/AppearanceInit.astro';
 import { locale, navLabel, t } from '../i18n';
 import CodeCopy from '../components/CodeCopy.astro';
 import SocialLinks from '../components/SocialLinks.astro';
+import StyleSwitcher from '../components/StyleSwitcher.astro';
 
 interface Props {
   title?: string;
@@ -34,10 +42,14 @@ const isActive = (href: string) => {
   const full = withBase(href);
   return href === '/' ? currentPath === full : currentPath.startsWith(full);
 };
+
+const appearance = getDefaultSiteAppearance();
+const defaultStyle = appearance.defaultTemplate;
+const allowVisitorSwitch = appearance.allowVisitorSwitch;
 ---
 
 <!doctype html>
-<html lang={locale}>
+<html lang={locale} data-style={defaultStyle}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width" />
@@ -68,26 +80,24 @@ const isActive = (href: string) => {
     {imageURL && <meta name="twitter:image" content={imageURL} />}
     <slot name="head" />
     <ClientRouter />
-    <script is:inline>
-      // Runs before paint on the initial load, and again on `astro:after-swap`
-      // because the router resets `<html>` attributes during soft navigation.
-      // IIFE so top-level consts can't clash if the script ever re-runs.
-      (() => {
-        const applyTheme = () => {
-          const storedTheme = localStorage.getItem('theme');
-          const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-          document.documentElement.dataset.theme = storedTheme || (prefersDark ? 'dark' : 'light');
-        };
-        applyTheme();
-        document.addEventListener('astro:after-swap', applyTheme);
-      })();
-    </script>
+    <AppearanceInit />
   </head>
   <body>
     <header class="site-header">
       <div class="site-header-inner">
         <a class="brand" href={withBase('/')} aria-label={t('nav.brandHome', { site: siteName })}>
-          <span class="brand-mark" aria-hidden="true"></span>
+          <span class="brand-mark" aria-hidden="true">
+            <svg
+              class="bh-sun hidden"
+              width="40"
+              height="40"
+              viewBox="0 0 40 40"
+              fill="currentColor"
+            >
+              <path d="M2 19a18 18 0 0 1 36 0H2Z"></path>
+              <path d="M2 22h36l-.8 3H2.8zm2 6h32l-2.3 3H6.3zm5.6 6h20.8a18 18 0 0 1-20.8 0"></path>
+            </svg>
+          </span>
           <span>{siteName}</span>
         </a>
         <nav class="site-nav" aria-label={t('nav.label')}>
@@ -99,9 +109,17 @@ const isActive = (href: string) => {
             ))
           }
         </nav>
-        <button class="theme-toggle" type="button" aria-label={t('theme.toggle')} data-theme-toggle>
-          <span aria-hidden="true"></span>
-        </button>
+        <div class="header-controls">
+          {allowVisitorSwitch && <StyleSwitcher defaultStyle={defaultStyle} />}
+          <button
+            class="theme-toggle"
+            type="button"
+            aria-label={t('theme.toggle')}
+            data-theme-toggle
+          >
+            <span aria-hidden="true"></span>
+          </button>
+        </div>
       </div>
     </header>
 
@@ -122,6 +140,10 @@ const isActive = (href: string) => {
     <CodeCopy />
 
     <script>
+      import { initStyleSwitcher } from '../scripts/style-switcher';
+
+      initStyleSwitcher();
+
       // Delegated to `document` so the handler survives view-transition swaps
       // that replace the toggle button element.
       document.addEventListener('click', (event) => {

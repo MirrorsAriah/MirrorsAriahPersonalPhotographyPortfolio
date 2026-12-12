@@ -1,0 +1,12 @@
+/*
+ * Template #1: editorial (杂志画册)
+ * ----------------------------------------------------------------
+ * Preserves the original Dreamland Photography design system as the
+ * baseline template. Future templates can override these tokens and
+ * layout rules under their own `:root[data-style='<id>']` scope.
+ */
+:root[data-style='editorial'] {
+  --tpl-radius: 6px;
+  --tpl-card-radius: 0px;
+  --tpl-header-blur: 14px;
+}

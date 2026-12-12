@@ -15,6 +15,7 @@ export const ja: UIStrings = {
   'nav.label': 'メインナビゲーション',
   'nav.brandHome': '{site} のホーム',
   'theme.toggle': '配色テーマを切り替える',
+  'style.toggle': 'デザインテンプレートを切り替える',
   'footer.notes': 'ノート',
   'social.label': 'ソーシャルリンク',
 
@@ -27,6 +28,9 @@ export const ja: UIStrings = {
   // Home
   'home.primaryLinks': '主要リンク',
   'home.viewWorks': '制作物を見る',
+  'home.previousWork': '前の写真',
+  'home.nextWork': '次の写真',
+  'home.showWork': '「{title}」を表示',
   'home.readNotes': 'ノートを読む',
   'home.overviewLabel': 'テーマの概要',
   'home.latestWorksEyebrow': '最新の制作物',
@@ -95,6 +99,7 @@ export const ja: UIStrings = {
   'search.title': '検索',
   'search.eyebrow': '検索',
   'search.sectionLabel': 'サイト内検索',
+  'search.workLinks': 'タイトルから作品を探す',
   'search.fallback':
     '検索インデックスはビルド時に生成されます。<code>npm run build</code> を実行し、プレビューでお試しください。開発サーバーでは利用できません。',
 

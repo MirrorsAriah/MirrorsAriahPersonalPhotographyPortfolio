@@ -1,0 +1,35 @@
+/*
+ * Frontend Style Template Shared Transitions
+ * ----------------------------------------------------------------
+ * Individual template stylesheets (`editorial.css`, `skeuomorphic.css`, ...)
+ * are imported directly in `src/layouts/BaseLayout.astro` so Vite/Astro tracks
+ * each file directly for HMR and SSR cache invalidation across every route.
+ */
+
+/* Smooth cross-fade applied briefly (~260ms) only during interactive hot-switching. */
+html.is-style-switching,
+html.is-style-switching body,
+html.is-style-switching .site-header,
+html.is-style-switching .site-footer,
+html.is-style-switching .work-card,
+html.is-style-switching .pf-card,
+html.is-style-switching .pf-marquee,
+html.is-style-switching .work-exif-bar {
+  transition:
+    background-color 220ms ease,
+    color 220ms ease,
+    border-color 220ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.is-style-switching,
+  html.is-style-switching body,
+  html.is-style-switching .site-header,
+  html.is-style-switching .site-footer,
+  html.is-style-switching .work-card,
+  html.is-style-switching .pf-card,
+  html.is-style-switching .pf-marquee,
+  html.is-style-switching .work-exif-bar {
+    transition: none;
+  }
+}

@@ -562,6 +562,122 @@
   gap: 1rem;
 }
 
+/* ===== 外观模板管理 ===== */
+.adm-tpl-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1rem;
+}
+
+.adm-tpl-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  padding: 1rem;
+  border: var(--hairline);
+  border-radius: 8px;
+  background: var(--color-bg);
+  transition: border-color 180ms ease;
+}
+
+.adm-tpl-card.is-selected {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 2px var(--color-accent-soft);
+}
+
+.adm-tpl-swatches {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  height: 2rem;
+  border-radius: 5px;
+  overflow: hidden;
+  border: var(--hairline);
+}
+
+.adm-tpl-swatch {
+  display: block;
+}
+
+.adm-tpl-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.adm-tpl-en {
+  margin-left: 0.45rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--color-muted);
+}
+
+.adm-tpl-badge {
+  padding: 0.14rem 0.5rem;
+  border-radius: 999px;
+  border: var(--hairline);
+  font-size: 0.7rem;
+  color: var(--color-muted);
+}
+
+.adm-tpl-badge.is-live {
+  border-color: transparent;
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+  font-weight: 600;
+}
+
+.adm-tpl-desc {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.55;
+  color: var(--color-muted);
+}
+
+.adm-tpl-meta {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--color-muted);
+}
+
+.adm-tpl-actions {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-top: 0.35rem;
+}
+
+.adm-switch-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  padding: 0.85rem 1rem;
+  border: var(--hairline);
+  border-radius: 8px;
+  background: var(--color-bg);
+  cursor: pointer;
+}
+
+.adm-switch-row input {
+  margin-top: 0.2rem;
+  width: 1rem;
+  height: 1rem;
+  accent-color: var(--color-accent);
+}
+
+.adm-switch-row span {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  font-size: 0.86rem;
+}
+
+.adm-switch-row small {
+  font-size: 0.78rem;
+  color: var(--color-muted);
+}
+
 @media (max-width: 900px) {
   .adm-series-layout {
     grid-template-columns: 1fr;
