@@ -1,0 +1,908 @@
+/*
+ * Template #5: wabi-paper (宣纸枯山 · Wabi Gallery)
+ * ----------------------------------------------------------------
+ * East Asian contemporary photography gallery & handmade washi catalog:
+ * raw mulberry paper fibers, sumi ink typography, vermilion hanko seal
+ * accents, vertical writing colophons on desktop, archival passe-partout
+ * photo mats, and tranquil negative space across every page.
+ *
+ * Scoped strictly under `:root[data-style='wabi-paper']` with complete
+ * light (raw kozo washi) and dark (night tea-room sumi lacquer) palettes.
+ */
+
+/* ===== 1. Light Mode Tokens: 生宣纸底 · 松烟墨 · 朱砂印 ===== */
+:root[data-style='wabi-paper'],
+:root[data-style='wabi-paper'][data-theme='light'] {
+  --color-bg: #f3eee5;
+  --color-surface: #ece5d8;
+  --color-soft: #e3dacb;
+  --color-text: #22201c;
+  --color-muted: #6c655b;
+  --color-line: #d5ccbd;
+  --color-line-strong: #9f9585;
+  --color-accent: #a83c2a;
+  --color-accent-hover: #872b1c;
+  --color-accent-soft: rgba(168, 60, 42, 0.12);
+  --color-on-accent: #f8f4ec;
+  --hairline: 1px solid var(--color-line);
+
+  --wp-moss: #5c6b58;
+  --wp-mat: #faf7f1;
+  --wp-mat-border: #ddd4c5;
+  --wp-mat-shadow: 0 22px 44px -26px rgba(45, 36, 22, 0.2), 0 4px 12px -6px rgba(45, 36, 22, 0.1);
+  --wp-fiber: rgba(96, 82, 60, 0.038);
+  --wp-skylight: rgba(255, 252, 245, 0.58);
+  --wp-header-bg: rgba(243, 238, 229, 0.88);
+  --wp-contact-bg: #1f1d19;
+  --wp-contact-fg: #f3eee5;
+  --wp-contact-muted: #aba293;
+  --wp-contact-line: #3a352e;
+  --wp-lightbox-bg: rgba(22, 20, 17, 0.96);
+
+  --font-display: 'Fraunces Variable', Georgia, 'Songti SC', 'Noto Serif SC', serif;
+  --font-body: 'Manrope Variable', 'Manrope', system-ui, sans-serif;
+  --content-width: 1320px;
+  --page-pad: clamp(1.25rem, 4.5vw, 4.5rem);
+  --tpl-radius: 2px;
+  --tpl-card-radius: 2px;
+  scroll-padding-top: 6.5rem;
+}
+
+/* ===== 2. Dark Mode Tokens: 松烟黑漆 · 月白宣 · 绛砂 ===== */
+@media (prefers-color-scheme: dark) {
+  :root[data-style='wabi-paper']:not([data-theme='light']) {
+    --color-bg: #151412;
+    --color-surface: #1d1b18;
+    --color-soft: #26231f;
+    --color-text: #ebe4d7;
+    --color-muted: #9f9688;
+    --color-line: #34302a;
+    --color-line-strong: #564f45;
+    --color-accent: #d46550;
+    --color-accent-hover: #e47d69;
+    --color-accent-soft: rgba(212, 101, 80, 0.16);
+    --color-on-accent: #151412;
+
+    --wp-moss: #8fa389;
+    --wp-mat: #201e1a;
+    --wp-mat-border: #38332c;
+    --wp-mat-shadow: 0 26px 52px -24px rgba(0, 0, 0, 0.65), 0 6px 14px -6px rgba(0, 0, 0, 0.45);
+    --wp-fiber: rgba(235, 228, 215, 0.028);
+    --wp-skylight: rgba(212, 195, 165, 0.05);
+    --wp-header-bg: rgba(21, 20, 18, 0.88);
+    --wp-contact-bg: #100f0d;
+    --wp-contact-fg: #ebe4d7;
+    --wp-contact-muted: #968d7f;
+    --wp-contact-line: #2c2822;
+    --wp-lightbox-bg: rgba(12, 11, 10, 0.97);
+  }
+}
+
+:root[data-style='wabi-paper'][data-theme='dark'] {
+  --color-bg: #151412;
+  --color-surface: #1d1b18;
+  --color-soft: #26231f;
+  --color-text: #ebe4d7;
+  --color-muted: #9f9688;
+  --color-line: #34302a;
+  --color-line-strong: #564f45;
+  --color-accent: #d46550;
+  --color-accent-hover: #e47d69;
+  --color-accent-soft: rgba(212, 101, 80, 0.16);
+  --color-on-accent: #151412;
+
+  --wp-moss: #8fa389;
+  --wp-mat: #201e1a;
+  --wp-mat-border: #38332c;
+  --wp-mat-shadow: 0 26px 52px -24px rgba(0, 0, 0, 0.65), 0 6px 14px -6px rgba(0, 0, 0, 0.45);
+  --wp-fiber: rgba(235, 228, 215, 0.028);
+  --wp-skylight: rgba(212, 195, 165, 0.05);
+  --wp-header-bg: rgba(21, 20, 18, 0.88);
+  --wp-contact-bg: #100f0d;
+  --wp-contact-fg: #ebe4d7;
+  --wp-contact-muted: #968d7f;
+  --wp-contact-line: #2c2822;
+  --wp-lightbox-bg: rgba(12, 11, 10, 0.97);
+}
+
+/* ===== 3. 全局手工宣纸肌理底板（铺设于 html，杜绝接缝与底色色块） ===== */
+:root[data-style='wabi-paper'] {
+  min-height: 100%;
+  background-color: var(--color-bg);
+  background-image:
+    repeating-linear-gradient(
+      0deg,
+      transparent 0,
+      transparent 23px,
+      var(--wp-fiber) 23px,
+      var(--wp-fiber) 24px
+    ),
+    radial-gradient(ellipse 100% 42% at 50% 0%, var(--wp-skylight) 0%, transparent 72%);
+  background-size:
+    100% 24px,
+    100% 100%;
+  background-repeat: repeat, no-repeat;
+}
+
+:root[data-style='wabi-paper'] body {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  background: transparent;
+}
+
+:root[data-style='wabi-paper'] main {
+  flex: 1;
+}
+
+:root[data-style='wabi-paper'] :is(h1, h2, h3) {
+  font-family: var(--font-display);
+  font-weight: 300;
+  letter-spacing: -0.015em;
+  line-height: 1.16;
+  text-wrap: balance;
+}
+
+:root[data-style='wabi-paper'] .pf-cursor {
+  display: none;
+}
+
+:root[data-style='wabi-paper'] .home.has-custom-cursor,
+:root[data-style='wabi-paper'] .home.has-custom-cursor .pf-card {
+  cursor: auto;
+}
+
+/* ===== 4. 顶栏：美术馆细线挂轨 + 朱砂篆印徽标 ===== */
+:root[data-style='wabi-paper'] .site-header {
+  background: var(--wp-header-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--color-line);
+  box-shadow:
+    0 3px 0 -2px var(--color-bg),
+    0 4px 0 -2px var(--color-line);
+}
+
+:root[data-style='wabi-paper'] .site-header-inner {
+  padding-block: 1rem;
+}
+
+:root[data-style='wabi-paper'] .brand {
+  gap: 0.85rem;
+  font-size: 1.08rem;
+  font-weight: 400;
+  letter-spacing: 0.22em;
+}
+
+/* 朱砂方印 */
+:root[data-style='wabi-paper'] .brand-mark {
+  position: relative;
+  width: 1.45rem;
+  height: 1.45rem;
+  border: 1.5px solid var(--color-accent);
+  border-radius: 2px;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+:root[data-style='wabi-paper'] .brand-mark::after {
+  content: '';
+  width: 0.42rem;
+  height: 0.42rem;
+  background: var(--color-accent);
+  border-radius: 1px;
+  transform: rotate(45deg);
+}
+
+:root[data-style='wabi-paper'] .site-nav {
+  gap: clamp(1.25rem, 2.8vw, 2.6rem);
+}
+
+:root[data-style='wabi-paper'] .site-nav a {
+  position: relative;
+  padding: 0.45rem 0.1rem;
+  font-size: 0.84rem;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  color: var(--color-muted);
+  background-image: none;
+  transition: color 240ms ease;
+}
+
+:root[data-style='wabi-paper'] .site-nav a:hover,
+:root[data-style='wabi-paper'] .site-nav a[aria-current='page'] {
+  color: var(--color-text);
+}
+
+:root[data-style='wabi-paper'] .site-nav a[aria-current='page']::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -0.15rem;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  transform: translateX(-50%);
+}
+
+:root[data-style='wabi-paper'] .style-switcher-btn,
+:root[data-style='wabi-paper'] .theme-toggle {
+  border-radius: 2px;
+  border: 1px solid var(--color-line);
+  background: var(--wp-mat);
+  color: var(--color-text);
+}
+
+:root[data-style='wabi-paper'] .style-switcher-btn {
+  font-size: 0.76rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+}
+
+:root[data-style='wabi-paper'] .style-switcher-btn:hover,
+:root[data-style='wabi-paper'] .theme-toggle:hover,
+:root[data-style='wabi-paper'] .style-switcher.is-open .style-switcher-btn {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+:root[data-style='wabi-paper'] .style-switcher-menu {
+  border-radius: 2px;
+  border: 1px solid var(--color-line);
+  background: var(--wp-mat);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: var(--wp-mat-shadow);
+}
+
+:root[data-style='wabi-paper'] .style-option {
+  border-radius: 2px;
+}
+
+:root[data-style='wabi-paper'] .style-option.is-active {
+  border-color: var(--color-accent);
+  background: var(--color-surface);
+}
+
+/* ===== 5. 首页 Hero：美术馆留白陈列 + 装裱肖像画幅 ===== */
+:root[data-style='wabi-paper'] #profile {
+  min-height: 88svh;
+  padding-block: clamp(3.5rem, 8vw, 6.5rem);
+  border-bottom: 1px solid var(--color-line);
+}
+
+:root[data-style='wabi-paper'] #profile > div.mx-auto {
+  max-width: var(--content-width);
+}
+
+:root[data-style='wabi-paper'] #profile .mb-8 {
+  color: var(--wp-moss);
+  letter-spacing: 0.3em;
+}
+
+:root[data-style='wabi-paper'] #profile .mb-8 > span:first-child {
+  width: 2rem;
+  background: var(--color-accent);
+}
+
+:root[data-style='wabi-paper'] .pf-hero-title {
+  font-size: clamp(2.4rem, 7.2vw, 5.75rem);
+  font-weight: 300;
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+}
+
+:root[data-style='wabi-paper'] #profile p {
+  font-size: 0.96rem;
+  line-height: 2;
+  letter-spacing: 0.04em;
+}
+
+/* 展签式三联计数：细竖线分隔 */
+:root[data-style='wabi-paper'] #profile .mt-8.flex {
+  gap: 0;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--color-line);
+  width: fit-content;
+}
+
+:root[data-style='wabi-paper'] #profile .mt-8.flex > div {
+  padding-inline: 1.65rem;
+  border-left: 1px solid var(--color-line);
+}
+
+:root[data-style='wabi-paper'] #profile .mt-8.flex > div:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+
+:root[data-style='wabi-paper'] #profile .mt-8.flex .pf-serif {
+  font-size: 2.15rem;
+  font-weight: 300;
+}
+
+:root[data-style='wabi-paper'] #profile .mt-8.flex .pf-serif span {
+  font-style: normal;
+  color: var(--color-text);
+}
+
+/* 右侧肖像：宽幅宣纸卡纸装裱 */
+:root[data-style='wabi-paper'] .pf-portrait {
+  overflow: visible;
+}
+
+:root[data-style='wabi-paper'] .pf-portrait::after {
+  display: none;
+}
+
+:root[data-style='wabi-paper'] .pf-portrait > div:first-child {
+  padding: 18px;
+  background: var(--wp-mat);
+  border: 1px solid var(--wp-mat-border);
+  box-shadow: var(--wp-mat-shadow);
+}
+
+:root[data-style='wabi-paper'] .pf-portrait > div:first-child img {
+  outline: 1px solid var(--color-line);
+  outline-offset: -1px;
+}
+
+:root[data-style='wabi-paper'] .pf-portrait > div:last-child {
+  background: var(--wp-mat);
+  border: 1px solid var(--wp-mat-border);
+  border-left: 2px solid var(--color-accent);
+  box-shadow: var(--wp-mat-shadow);
+  padding: 0.75rem 1.2rem;
+}
+
+:root[data-style='wabi-paper'] .pf-scroll-hint {
+  height: 44px;
+  background: linear-gradient(to bottom, var(--color-accent), transparent);
+}
+
+/* ===== 6. 跑马灯：静谧双线宣纸展带 ===== */
+:root[data-style='wabi-paper'] .pf-marquee {
+  padding-block: 1.35rem;
+  background: var(--wp-mat);
+  border-top: 1px solid var(--color-line);
+  border-bottom: 1px solid var(--color-line);
+  box-shadow:
+    inset 0 4px 0 -3px var(--color-line),
+    inset 0 -4px 0 -3px var(--color-line);
+}
+
+:root[data-style='wabi-paper'] .pf-marquee-track {
+  animation-duration: 54s;
+  font-style: normal;
+  font-size: clamp(1.35rem, 2.8vw, 2.2rem);
+  letter-spacing: 0.16em;
+  color: var(--color-muted);
+}
+
+/* ===== 7. 首页 About：东方竖排题跋 + 宣纸正文 ===== */
+:root[data-style='wabi-paper'] #about {
+  padding-block: clamp(4.5rem, 9vw, 8rem);
+}
+
+:root[data-style='wabi-paper'] #about > div {
+  max-width: var(--content-width);
+}
+
+@media (min-width: 1024px) {
+  :root[data-style='wabi-paper'] #about .lg\:sticky {
+    display: flex;
+    align-items: flex-start;
+    gap: 1.65rem;
+  }
+
+  :root[data-style='wabi-paper'] #about .lg\:sticky > div:first-child {
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+    margin-bottom: 0;
+    padding: 0.65rem 0.45rem;
+    border: 1px solid var(--color-accent);
+    color: var(--color-accent);
+    letter-spacing: 0.32em;
+    font-size: 0.68rem;
+  }
+}
+
+:root[data-style='wabi-paper'] #about > div > div:last-child {
+  padding-left: clamp(0rem, 3vw, 2.5rem);
+  border-left: 1px solid var(--color-line);
+}
+
+:root[data-style='wabi-paper'] #about p {
+  line-height: 2;
+}
+
+:root[data-style='wabi-paper'] #about .flex.flex-wrap span {
+  border-radius: 2px;
+  border-color: var(--color-line);
+  background: var(--wp-mat);
+  color: var(--wp-moss);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+/* ===== 8. 首页作品区：策展式画廊墙（卡纸装裱 + 作品下方常驻展签） ===== */
+:root[data-style='wabi-paper'] #works {
+  padding-block: clamp(3rem, 6vw, 5.5rem) clamp(5rem, 9vw, 8rem);
+  border-top: 1px solid var(--color-line);
+}
+
+:root[data-style='wabi-paper'] #works > div {
+  max-width: var(--content-width);
+}
+
+:root[data-style='wabi-paper'] .pf-works {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: auto;
+  gap: clamp(2rem, 4vw, 3.5rem);
+}
+
+:root[data-style='wabi-paper'] .pf-works .pf-card:nth-child(n) {
+  grid-column: span 1;
+  grid-row: span 1;
+}
+
+:root[data-style='wabi-paper'] .pf-works .pf-card:first-child,
+:root[data-style='wabi-paper'] .pf-works .pf-card:nth-child(even):last-child {
+  grid-column: 1 / -1;
+}
+
+:root[data-style='wabi-paper'] .pf-card {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(0.9rem, 2vw, 1.5rem);
+  background: var(--wp-mat);
+  border: 1px solid var(--wp-mat-border);
+  border-radius: 2px;
+  box-shadow: var(--wp-mat-shadow);
+  overflow: visible;
+  transition:
+    transform 420ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 320ms ease;
+}
+
+:root[data-style='wabi-paper'] .pf-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--color-line-strong);
+}
+
+:root[data-style='wabi-paper'] .pf-card img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  border: 1px solid var(--color-line);
+  transition: transform 900ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+:root[data-style='wabi-paper'] .pf-works .pf-card:first-child img,
+:root[data-style='wabi-paper'] .pf-works .pf-card:nth-child(even):last-child img {
+  aspect-ratio: 16 / 9;
+}
+
+:root[data-style='wabi-paper'] .pf-card:hover img {
+  transform: scale(1.015);
+  filter: none;
+}
+
+:root[data-style='wabi-paper'] .pf-gallery-badge {
+  top: clamp(1.4rem, 2.5vw, 2.1rem);
+  left: clamp(1.4rem, 2.5vw, 2.1rem);
+  border-radius: 2px;
+  border: 1px solid var(--wp-mat-border);
+  background: var(--wp-mat);
+  color: var(--color-text);
+  backdrop-filter: none;
+}
+
+:root[data-style='wabi-paper'] .pf-card .pf-corner {
+  top: clamp(1.4rem, 2.5vw, 2.1rem);
+  right: clamp(1.4rem, 2.5vw, 2.1rem);
+  border-radius: 2px;
+  border-color: var(--wp-mat-border);
+  background: var(--wp-mat);
+  color: var(--color-accent);
+}
+
+/* 展签固定在照片下方，不遮挡原片 */
+:root[data-style='wabi-paper'] .pf-card .pf-info {
+  position: static;
+  opacity: 1;
+  padding: 1.15rem 0.2rem 0.25rem;
+  background: transparent;
+  color: var(--color-text);
+  border-top: 1px solid var(--color-line);
+  margin-top: 1.1rem;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.4rem 1.25rem;
+}
+
+:root[data-style='wabi-paper'] .pf-card .pf-info > div {
+  transform: none;
+}
+
+:root[data-style='wabi-paper'] .pf-card .pf-info > div:nth-child(1) {
+  color: var(--color-accent);
+  font-family: var(--font-mono);
+  opacity: 1;
+}
+
+:root[data-style='wabi-paper'] .pf-card .pf-info > div:nth-child(2) {
+  font-size: clamp(1.25rem, 2vw, 1.65rem);
+  font-weight: 400;
+  flex: 1 1 auto;
+}
+
+:root[data-style='wabi-paper'] .pf-card .pf-info > div:nth-child(3) {
+  margin-top: 0;
+  color: var(--color-muted);
+  opacity: 1;
+}
+
+/* ===== 9. 首页札记列表：宣纸卷轴目录 ===== */
+:root[data-style='wabi-paper'] #notes {
+  border-top: 1px solid var(--color-line);
+}
+
+:root[data-style='wabi-paper'] #notes > div {
+  max-width: var(--content-width);
+}
+
+:root[data-style='wabi-paper'] #notes .divide-y > a {
+  padding-block: 1.85rem;
+  padding-inline: 0.75rem;
+  border-left: 2px solid transparent;
+  transition:
+    background-color 240ms ease,
+    border-color 240ms ease,
+    padding-left 240ms ease;
+}
+
+:root[data-style='wabi-paper'] #notes .divide-y > a:hover {
+  background: var(--wp-mat);
+  border-left-color: var(--color-accent);
+  padding-left: 1.35rem;
+}
+
+/* ===== 10. 内页通用：页头、展签按钮、标签、分页 ===== */
+:root[data-style='wabi-paper'] .page-head {
+  padding-top: clamp(3.5rem, 8vw, 6.5rem);
+  padding-bottom: clamp(2.5rem, 5vw, 4rem);
+  border-bottom: 1px solid var(--color-line);
+}
+
+:root[data-style='wabi-paper'] .page-head::after {
+  width: 2.8rem;
+  height: 2px;
+  background: var(--color-accent);
+}
+
+:root[data-style='wabi-paper'] .eyebrow {
+  color: var(--wp-moss);
+  letter-spacing: 0.28em;
+}
+
+:root[data-style='wabi-paper'] .eyebrow::before {
+  content: '▪ ';
+  color: var(--color-accent);
+  letter-spacing: 0.1em;
+}
+
+:root[data-style='wabi-paper'] .button {
+  border-radius: 2px;
+  border: 1px solid var(--color-accent);
+  background: var(--wp-mat);
+  color: var(--color-accent);
+  letter-spacing: 0.14em;
+}
+
+:root[data-style='wabi-paper'] .button:hover {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+:root[data-style='wabi-paper'] .tag-cloud a,
+:root[data-style='wabi-paper'] .tech-list li,
+:root[data-style='wabi-paper'] .pagination a {
+  border-radius: 2px;
+  background: var(--wp-mat);
+  border: 1px solid var(--wp-mat-border);
+  letter-spacing: 0.08em;
+}
+
+:root[data-style='wabi-paper'] .tag-cloud a:hover,
+:root[data-style='wabi-paper'] .pagination a:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+/* ===== 11. 作品集页 (/works/)：画册图版卡片 ===== */
+:root[data-style='wabi-paper'] .work-list {
+  gap: clamp(1.75rem, 3.5vw, 2.75rem);
+}
+
+:root[data-style='wabi-paper'] .work-card {
+  padding: 1rem;
+  border-radius: 2px;
+  border: 1px solid var(--wp-mat-border);
+  background: var(--wp-mat);
+  box-shadow: var(--wp-mat-shadow);
+}
+
+:root[data-style='wabi-paper'] .work-card:hover {
+  border-color: var(--color-line-strong);
+  transform: translateY(-4px);
+}
+
+:root[data-style='wabi-paper'] .work-card-media {
+  border: 1px solid var(--color-line);
+}
+
+:root[data-style='wabi-paper'] .work-card-badge {
+  border-radius: 2px;
+  background: var(--wp-mat);
+  color: var(--color-text);
+  border: 1px solid var(--wp-mat-border);
+  backdrop-filter: none;
+}
+
+:root[data-style='wabi-paper'] .work-card-body {
+  padding: 1.35rem 0.35rem 0.45rem;
+}
+
+:root[data-style='wabi-paper'] .work-card-body .entry-meta {
+  color: var(--wp-moss);
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  margin-bottom: 0.65rem;
+}
+
+:root[data-style='wabi-paper'] .work-card-body h2 {
+  font-size: clamp(1.45rem, 2.4vw, 2rem);
+  font-weight: 400;
+}
+
+/* ===== 12. 作品详情页 (/works/[slug])：美术馆主图版 + 双线展签 EXIF ===== */
+:root[data-style='wabi-paper'] .article-image-trigger {
+  padding: clamp(0.9rem, 2.4vw, 1.85rem);
+  background: var(--wp-mat);
+  border: 1px solid var(--wp-mat-border);
+  box-shadow: var(--wp-mat-shadow);
+}
+
+:root[data-style='wabi-paper'] .article-image {
+  border: 1px solid var(--color-line);
+}
+
+:root[data-style='wabi-paper'] .work-exif-bar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 1rem 1.5rem;
+  border-radius: 0;
+  border: 0;
+  border-top: 2px solid var(--color-line-strong);
+  border-bottom: 1px solid var(--color-line-strong);
+  background: var(--wp-mat);
+  padding: 1.25rem 1.5rem;
+}
+
+:root[data-style='wabi-paper'] .work-exif-item {
+  padding-left: 0.85rem;
+  border-left: 1px solid var(--color-line);
+}
+
+:root[data-style='wabi-paper'] .work-exif-item dt {
+  color: var(--wp-moss);
+  letter-spacing: 0.18em;
+}
+
+:root[data-style='wabi-paper'] .work-exif-item dd {
+  font-family: var(--font-body);
+  font-weight: 500;
+}
+
+:root[data-style='wabi-paper'] .work-gallery-grid {
+  gap: 1.75rem;
+}
+
+:root[data-style='wabi-paper'] .work-gallery-item {
+  padding: 0.75rem;
+  border-radius: 2px;
+  border: 1px solid var(--wp-mat-border);
+  background: var(--wp-mat);
+  box-shadow: var(--wp-mat-shadow);
+}
+
+:root[data-style='wabi-paper'] .work-gallery-item img {
+  border: 1px solid var(--color-line);
+}
+
+/* ===== 13. 博客索引、标签页、博文阅读与评论 ===== */
+:root[data-style='wabi-paper'] .entry-card {
+  border-radius: 2px;
+  border: 1px solid var(--wp-mat-border);
+  border-left: 3px solid var(--color-line);
+  background: var(--wp-mat);
+  box-shadow: var(--wp-mat-shadow);
+}
+
+:root[data-style='wabi-paper'] .entry-card:hover {
+  border-left-color: var(--color-accent);
+  border-color: var(--color-line-strong);
+}
+
+:root[data-style='wabi-paper'] .entry-card h2 {
+  font-size: clamp(1.55rem, 2.6vw, 2.2rem);
+  font-weight: 400;
+}
+
+:root[data-style='wabi-paper'] .article-toc {
+  padding: 1.25rem 1.35rem;
+  background: var(--wp-mat);
+  border: 1px solid var(--wp-mat-border);
+  border-top: 2px solid var(--color-accent);
+}
+
+:root[data-style='wabi-paper'] .article-toc a {
+  font-weight: 500;
+  padding-left: 0.6rem;
+  border-left: 1px solid var(--color-line);
+}
+
+:root[data-style='wabi-paper'] .article-toc a:hover {
+  border-left-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+:root[data-style='wabi-paper'] .prose {
+  font-size: 1.02rem;
+  line-height: 2;
+}
+
+:root[data-style='wabi-paper'] .prose blockquote {
+  margin-inline: 0;
+  padding: 1rem 1.4rem;
+  border-left: 2px solid var(--color-accent);
+  background: var(--wp-mat);
+  color: var(--color-text);
+}
+
+:root[data-style='wabi-paper'] .post-nav {
+  background: var(--color-line);
+  border: 1px solid var(--wp-mat-border);
+}
+
+:root[data-style='wabi-paper'] .post-nav > * {
+  background: var(--wp-mat);
+}
+
+:root[data-style='wabi-paper'] .post-nav a:hover {
+  background: var(--color-surface);
+}
+
+/* ===== 14. 关于页 (/about/)：三联卷轴展卡 ===== */
+:root[data-style='wabi-paper'] .about-ledger {
+  gap: 1.5rem;
+  background: transparent;
+  border: 0;
+}
+
+:root[data-style='wabi-paper'] .about-ledger article {
+  background: var(--wp-mat);
+  border: 1px solid var(--wp-mat-border);
+  border-top: 2px solid var(--color-line-strong);
+  box-shadow: var(--wp-mat-shadow);
+}
+
+:root[data-style='wabi-paper'] .about-ledger article::before {
+  display: none;
+}
+
+:root[data-style='wabi-paper'] .about-ledger span {
+  display: inline-grid;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  border: 1px solid var(--color-accent);
+  color: var(--color-accent);
+  margin-bottom: 1.4rem;
+}
+
+/* ===== 15. 搜索页 (/search/) ===== */
+:root[data-style='wabi-paper'] #search {
+  --pagefind-ui-background: var(--wp-mat);
+  --pagefind-ui-border: var(--wp-mat-border);
+  --pagefind-ui-border-radius: 2px;
+}
+
+:root[data-style='wabi-paper'] .search-fallback {
+  background: var(--wp-mat);
+  border-color: var(--wp-mat-border);
+}
+
+/* ===== 16. 联系区 (#contact) & 页脚 (.site-footer) ===== */
+:root[data-style='wabi-paper'] #contact {
+  --color-accent: #e0725c;
+  background: var(--wp-contact-bg) !important;
+  color: var(--wp-contact-fg) !important;
+  border-top: 1px solid var(--wp-contact-line);
+}
+
+:root[data-style='wabi-paper'] #contact .pf-contact-bg {
+  color: rgba(243, 238, 229, 0.035) !important;
+  letter-spacing: 0.12em;
+}
+
+:root[data-style='wabi-paper'] #contact a[href^='mailto:'] > span:first-child {
+  border-radius: 2px;
+  border-color: var(--color-accent);
+}
+
+:root[data-style='wabi-paper'] #contact .self-end .mb-3 {
+  color: var(--wp-contact-muted);
+}
+
+:root[data-style='wabi-paper'] .site-footer {
+  border-top: 1px solid var(--color-line);
+  letter-spacing: 0.08em;
+}
+
+:root[data-style='wabi-paper'] .social-links a {
+  border-radius: 2px;
+  background: var(--wp-mat);
+  border-color: var(--wp-mat-border);
+}
+
+/* ===== 17. 看片灯箱 ===== */
+:root[data-style='wabi-paper'] .pf-lightbox {
+  background: var(--wp-lightbox-bg);
+}
+
+:root[data-style='wabi-paper'] .pf-lightbox img {
+  border: 10px solid #f7f2ea;
+}
+
+:root[data-style='wabi-paper'] .pf-lb-btn {
+  border-radius: 2px;
+}
+
+/* ===== 18. 移动端适配 ===== */
+@media (max-width: 760px) {
+  :root[data-style='wabi-paper'] .pf-works {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  :root[data-style='wabi-paper'] .pf-works .pf-card:first-child img,
+  :root[data-style='wabi-paper'] .pf-works .pf-card:nth-child(even):last-child img {
+    aspect-ratio: 3 / 2;
+  }
+
+  :root[data-style='wabi-paper'] #profile .mt-8.flex {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  :root[data-style='wabi-paper'] #profile .mt-8.flex > div {
+    padding-inline: 0.85rem;
+  }
+
+  :root[data-style='wabi-paper'] #about > div > div:last-child {
+    border-left: 0;
+    padding-left: 0;
+  }
+
+  :root[data-style='wabi-paper'] .about-ledger {
+    grid-template-columns: 1fr;
+  }
+}

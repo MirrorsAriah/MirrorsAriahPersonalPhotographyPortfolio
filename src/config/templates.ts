@@ -82,6 +82,39 @@ export const SITE_TEMPLATES = [
     swatches: ['#f4f4f0', '#111111', '#ffd500'],
     version: '1.0',
   },
+  {
+    id: 'wabi-paper',
+    name: '宣纸枯山',
+    englishName: 'Wabi Gallery',
+    description:
+      '东方侘寂与当代美术馆策展风：生宣纤维底纹、松烟墨字、朱砂方印与竖排题跋，配宽幅卡纸装裱与大面积留白。',
+    layoutBadge: '侘寂留白 · 竖排题跋',
+    preferredTheme: 'auto',
+    swatches: ['#f3eee5', '#faf7f1', '#a83c2a'],
+    version: '1.0',
+  },
+  {
+    id: 'darkroom-amber',
+    name: '暗房红光',
+    englishName: 'Safelight Lab',
+    description:
+      '胶片暗房安全灯实验台：深焙暗室与红琥珀微光、显影计时器读数、三栏黑边接触印相表与红蜡笔裁切角标。',
+    layoutBadge: '暗房接触表 · 等宽技术',
+    preferredTheme: 'dark',
+    swatches: ['#0c0706', '#1e1310', '#f0532c'],
+    version: '1.0',
+  },
+  {
+    id: 'optical-glass',
+    name: '光韵玻璃',
+    englishName: 'Optical Glass',
+    description:
+      '空间光学磨砂玻璃与棱镜极光：悬浮胶囊导航、高透毛玻璃卡片、微光折边高光与流畅圆角 Bento 画廊，支持昼夜双境。',
+    layoutBadge: '磨砂玻璃 · 悬浮胶囊',
+    preferredTheme: 'auto',
+    swatches: ['#eef2fa', '#ffffff', '#4f46e5'],
+    version: '1.0',
+  },
 ] as const satisfies readonly SiteTemplateMeta[];
 
 export type SiteTemplateId = (typeof SITE_TEMPLATES)[number]['id'];

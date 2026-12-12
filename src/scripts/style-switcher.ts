@@ -72,10 +72,14 @@ function triggerSmoothTransition(): void {
 }
 
 function maybeSyncPreferredTheme(meta: SiteTemplateMeta): void {
-  if (meta.preferredTheme === 'auto') return;
   try {
     if (localStorage.getItem(THEME_STORAGE_KEY)) return;
   } catch {
+    return;
+  }
+  if (meta.preferredTheme === 'auto') {
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    document.documentElement.dataset.theme = prefersDark ? 'dark' : 'light';
     return;
   }
   document.documentElement.dataset.theme = meta.preferredTheme;
@@ -187,6 +191,7 @@ export function initStyleSwitcher(): void {
     }
 
     document.documentElement.dataset.style = defaultStyle;
+    maybeSyncPreferredTheme(getTemplateMeta(defaultStyle));
     syncSwitcherDom(defaultStyle);
 
     if (defaultStyle !== previous) {

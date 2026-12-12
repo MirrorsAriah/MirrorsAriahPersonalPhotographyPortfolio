@@ -1,0 +1,951 @@
+/*
+ * Template #7: optical-glass (光韵玻璃 · Optical Glass)
+ * ----------------------------------------------------------------
+ * Spatial frosted-glass photography gallery with refractive prism aura:
+ * floating detached capsule navbar, translucent high-blur glass cards
+ * with specular top edges, generous organic squircle corners, floating
+ * glass caption pills over photographs, and ambient daylight / night
+ * prism atmospheres.
+ *
+ * Scoped strictly under `:root[data-style='optical-glass']` with full
+ * light (morning prism) and dark (obsidian aurora) modes on every page.
+ */
+
+/* ===== 1. Light Mode Tokens: 晴昼棱镜 · 柔雾毛玻璃 ===== */
+:root[data-style='optical-glass'],
+:root[data-style='optical-glass'][data-theme='light'] {
+  --color-bg: #eef2fa;
+  --color-surface: rgba(255, 255, 255, 0.66);
+  --color-soft: rgba(255, 255, 255, 0.44);
+  --color-text: #111827;
+  --color-muted: #516078;
+  --color-line: rgba(100, 116, 139, 0.22);
+  --color-line-strong: rgba(71, 85, 105, 0.34);
+  --color-accent: #4f46e5;
+  --color-accent-hover: #3730a3;
+  --color-accent-soft: rgba(79, 70, 229, 0.12);
+  --color-on-accent: #ffffff;
+  --hairline: 1px solid var(--color-line);
+
+  --og-glass: rgba(255, 255, 255, 0.62);
+  --og-glass-strong: rgba(255, 255, 255, 0.84);
+  --og-glass-pill: rgba(255, 255, 255, 0.78);
+  --og-rim: rgba(255, 255, 255, 0.88);
+  --og-stroke: rgba(15, 23, 42, 0.08);
+  --og-shadow:
+    0 20px 46px -20px rgba(30, 41, 82, 0.16), 0 4px 14px -4px rgba(30, 41, 82, 0.06),
+    inset 0 1px 0 var(--og-rim);
+  --og-shadow-hover:
+    0 28px 60px -18px rgba(79, 70, 229, 0.24), 0 8px 20px -6px rgba(30, 41, 82, 0.1),
+    inset 0 1px 0 var(--og-rim);
+  --og-aurora-1: rgba(129, 140, 248, 0.24);
+  --og-aurora-2: rgba(56, 189, 248, 0.2);
+  --og-aurora-3: rgba(244, 168, 200, 0.18);
+  --og-caption-bg: rgba(17, 24, 39, 0.56);
+  --og-caption-border: rgba(255, 255, 255, 0.28);
+
+  --font-display: 'Manrope Variable', 'Manrope', system-ui, sans-serif;
+  --font-body: 'Manrope Variable', 'Manrope', system-ui, sans-serif;
+  --content-width: 1380px;
+  --page-pad: clamp(1rem, 3.4vw, 3.25rem);
+  --tpl-radius: 20px;
+  --tpl-card-radius: 24px;
+  scroll-padding-top: 7rem;
+}
+
+/* ===== 2. Dark Mode Tokens: 极夜折射 · 烟熏玻璃 ===== */
+@media (prefers-color-scheme: dark) {
+  :root[data-style='optical-glass']:not([data-theme='light']) {
+    --color-bg: #080b14;
+    --color-surface: rgba(22, 30, 50, 0.62);
+    --color-soft: rgba(30, 41, 68, 0.48);
+    --color-text: #f1f5ff;
+    --color-muted: #9aa8c4;
+    --color-line: rgba(148, 163, 184, 0.18);
+    --color-line-strong: rgba(148, 163, 184, 0.34);
+    --color-accent: #818cf8;
+    --color-accent-hover: #a5b4fc;
+    --color-accent-soft: rgba(129, 140, 248, 0.18);
+    --color-on-accent: #080b14;
+
+    --og-glass: rgba(19, 26, 44, 0.58);
+    --og-glass-strong: rgba(24, 33, 56, 0.82);
+    --og-glass-pill: rgba(20, 27, 46, 0.72);
+    --og-rim: rgba(255, 255, 255, 0.16);
+    --og-stroke: rgba(255, 255, 255, 0.1);
+    --og-shadow:
+      0 24px 56px -18px rgba(0, 0, 0, 0.62), 0 4px 16px -4px rgba(0, 0, 0, 0.42),
+      inset 0 1px 0 var(--og-rim);
+    --og-shadow-hover:
+      0 30px 70px -16px rgba(99, 102, 241, 0.36), 0 10px 24px -6px rgba(0, 0, 0, 0.5),
+      inset 0 1px 0 rgba(255, 255, 255, 0.24);
+    --og-aurora-1: rgba(99, 102, 241, 0.28);
+    --og-aurora-2: rgba(14, 165, 233, 0.2);
+    --og-aurora-3: rgba(192, 132, 252, 0.18);
+    --og-caption-bg: rgba(10, 14, 26, 0.64);
+    --og-caption-border: rgba(255, 255, 255, 0.18);
+  }
+}
+
+:root[data-style='optical-glass'][data-theme='dark'] {
+  --color-bg: #080b14;
+  --color-surface: rgba(22, 30, 50, 0.62);
+  --color-soft: rgba(30, 41, 68, 0.48);
+  --color-text: #f1f5ff;
+  --color-muted: #9aa8c4;
+  --color-line: rgba(148, 163, 184, 0.18);
+  --color-line-strong: rgba(148, 163, 184, 0.34);
+  --color-accent: #818cf8;
+  --color-accent-hover: #a5b4fc;
+  --color-accent-soft: rgba(129, 140, 248, 0.18);
+  --color-on-accent: #080b14;
+
+  --og-glass: rgba(19, 26, 44, 0.58);
+  --og-glass-strong: rgba(24, 33, 56, 0.82);
+  --og-glass-pill: rgba(20, 27, 46, 0.72);
+  --og-rim: rgba(255, 255, 255, 0.16);
+  --og-stroke: rgba(255, 255, 255, 0.1);
+  --og-shadow:
+    0 24px 56px -18px rgba(0, 0, 0, 0.62), 0 4px 16px -4px rgba(0, 0, 0, 0.42),
+    inset 0 1px 0 var(--og-rim);
+  --og-shadow-hover:
+    0 30px 70px -16px rgba(99, 102, 241, 0.36), 0 10px 24px -6px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  --og-aurora-1: rgba(99, 102, 241, 0.28);
+  --og-aurora-2: rgba(14, 165, 233, 0.2);
+  --og-aurora-3: rgba(192, 132, 252, 0.18);
+  --og-caption-bg: rgba(10, 14, 26, 0.64);
+  --og-caption-border: rgba(255, 255, 255, 0.18);
+}
+
+/* ===== 3. 全景极光棱镜底景（固定铺满 html，滚动时玻璃层自然折射） ===== */
+:root[data-style='optical-glass'] {
+  min-height: 100%;
+  background-color: var(--color-bg);
+  background-image:
+    radial-gradient(circle 46vmax at 12% 10%, var(--og-aurora-1) 0%, transparent 65%),
+    radial-gradient(circle 44vmax at 88% 18%, var(--og-aurora-2) 0%, transparent 64%),
+    radial-gradient(circle 48vmax at 52% 92%, var(--og-aurora-3) 0%, transparent 68%);
+  background-attachment: fixed;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+
+:root[data-style='optical-glass'] body {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  background: transparent;
+}
+
+:root[data-style='optical-glass'] main {
+  flex: 1;
+}
+
+:root[data-style='optical-glass'] :is(h1, h2, h3) {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+/* ===== 4. 折射光学玻璃气泡光标 ===== */
+:root[data-style='optical-glass'] .pf-cursor {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1.5px solid var(--og-rim);
+  background: var(--color-accent-soft);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  mix-blend-mode: normal;
+  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.22);
+}
+
+:root[data-style='optical-glass'] .pf-cursor.hover {
+  width: 46px;
+  height: 46px;
+  background: rgba(129, 140, 248, 0.2);
+  border-color: var(--color-accent);
+}
+
+:root[data-style='optical-glass'] .pf-cursor.view {
+  width: 82px;
+  height: 82px;
+  background: rgba(17, 24, 39, 0.56);
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+}
+
+:root[data-style='optical-glass'] .pf-cursor.view::after {
+  content: 'VIEW';
+  color: #ffffff;
+  letter-spacing: 0.22em;
+}
+
+/* ===== 5. 悬浮脱离式胶囊磨砂玻璃顶栏 ===== */
+:root[data-style='optical-glass'] .site-header {
+  top: 0.85rem;
+  width: min(var(--content-width), calc(100% - var(--page-pad) * 2));
+  margin: 0.85rem auto 0;
+  border-radius: 999px;
+  border: 1px solid var(--og-stroke);
+  background: var(--og-glass);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  box-shadow: var(--og-shadow);
+}
+
+:root[data-style='optical-glass'] .site-header-inner {
+  width: 100%;
+  padding: 0.55rem 0.9rem 0.55rem 1.25rem;
+}
+
+:root[data-style='optical-glass'] .brand {
+  gap: 0.7rem;
+  font-size: 0.98rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+/* 棱镜光珠徽标 */
+:root[data-style='optical-glass'] .brand-mark {
+  width: 1.55rem;
+  height: 1.55rem;
+  border-radius: 50%;
+  border: 1px solid var(--og-rim);
+  background:
+    radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.92), transparent 46%),
+    linear-gradient(135deg, #6366f1 0%, #38bdf8 55%, #f472b6 100%);
+  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.35);
+  flex: none;
+}
+
+:root[data-style='optical-glass'] .site-nav {
+  gap: 0.35rem;
+}
+
+:root[data-style='optical-glass'] .site-nav a {
+  padding: 0.45rem 0.95rem;
+  border-radius: 999px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--color-muted);
+  background-image: none;
+  transition:
+    color 200ms ease,
+    background-color 200ms ease,
+    box-shadow 200ms ease;
+}
+
+:root[data-style='optical-glass'] .site-nav a:hover {
+  color: var(--color-text);
+  background: var(--color-soft);
+}
+
+:root[data-style='optical-glass'] .site-nav a[aria-current='page'] {
+  color: var(--color-accent);
+  background: var(--og-glass-strong);
+  box-shadow:
+    0 2px 10px rgba(30, 41, 82, 0.08),
+    inset 0 1px 0 var(--og-rim);
+}
+
+:root[data-style='optical-glass'] .style-switcher-btn,
+:root[data-style='optical-glass'] .theme-toggle {
+  border-radius: 999px;
+  border: 1px solid var(--og-stroke);
+  background: var(--og-glass-pill);
+  box-shadow: inset 0 1px 0 var(--og-rim);
+}
+
+:root[data-style='optical-glass'] .style-switcher-btn:hover,
+:root[data-style='optical-glass'] .theme-toggle:hover,
+:root[data-style='optical-glass'] .style-switcher.is-open .style-switcher-btn {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+:root[data-style='optical-glass'] .style-switcher-menu {
+  border-radius: 20px;
+  border: 1px solid var(--og-stroke);
+  background: var(--og-glass-strong);
+  backdrop-filter: blur(26px) saturate(180%);
+  -webkit-backdrop-filter: blur(26px) saturate(180%);
+  box-shadow: var(--og-shadow-hover);
+}
+
+:root[data-style='optical-glass'] .style-option {
+  border-radius: 14px;
+}
+
+:root[data-style='optical-glass'] .style-option:hover {
+  background: var(--color-soft);
+}
+
+:root[data-style='optical-glass'] .style-option.is-active {
+  background: var(--color-accent-soft);
+  border-color: var(--color-accent);
+}
+
+/* ===== 6. 首页 Hero：棱镜微光大字 + 悬浮玻璃计数胶囊 + 圆角玻璃肖像框 ===== */
+:root[data-style='optical-glass'] #profile {
+  min-height: 86svh;
+  padding-top: clamp(2.5rem, 6vw, 4.5rem);
+}
+
+:root[data-style='optical-glass'] #profile .mb-8 {
+  display: inline-flex;
+  padding: 0.42rem 1rem 0.42rem 0.65rem;
+  border-radius: 999px;
+  border: 1px solid var(--og-stroke);
+  background: var(--og-glass);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: inset 0 1px 0 var(--og-rim);
+  color: var(--color-accent);
+  letter-spacing: 0.16em;
+}
+
+:root[data-style='optical-glass'] #profile .mb-8 > span:first-child {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #6366f1, #38bdf8);
+}
+
+:root[data-style='optical-glass'] .pf-hero-title {
+  font-size: clamp(2.4rem, 7.8vw, 5.9rem);
+  font-weight: 700;
+  line-height: 1.03;
+  letter-spacing: -0.035em;
+}
+
+:root[data-style='optical-glass'] #profile .mt-8.flex {
+  gap: 0.9rem;
+}
+
+:root[data-style='optical-glass'] #profile .mt-8.flex > div {
+  min-width: 112px;
+  padding: 0.9rem 1.2rem;
+  border-radius: 20px;
+  border: 1px solid var(--og-stroke);
+  background: var(--og-glass);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  box-shadow: var(--og-shadow);
+}
+
+:root[data-style='optical-glass'] #profile .mt-8.flex .pf-serif {
+  font-size: 1.85rem;
+  font-weight: 700;
+}
+
+:root[data-style='optical-glass'] #profile .mt-8.flex .pf-serif span {
+  font-style: normal;
+}
+
+/* 肖像：圆角光学玻璃展框 */
+:root[data-style='optical-glass'] .pf-portrait {
+  overflow: visible;
+}
+
+:root[data-style='optical-glass'] .pf-portrait::after {
+  display: none;
+}
+
+:root[data-style='optical-glass'] .pf-portrait > div:first-child {
+  padding: 12px;
+  border-radius: 28px;
+  border: 1px solid var(--og-stroke);
+  background: var(--og-glass);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  box-shadow: var(--og-shadow);
+}
+
+:root[data-style='optical-glass'] .pf-portrait > div:first-child img {
+  border-radius: 19px;
+}
+
+:root[data-style='optical-glass'] .pf-portrait > div:last-child {
+  border-radius: 18px;
+  border: 1px solid var(--og-stroke);
+  border-left: 1px solid var(--og-stroke);
+  background: var(--og-glass-strong);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  box-shadow: var(--og-shadow);
+  padding: 0.75rem 1.25rem;
+}
+
+/* ===== 7. 跑马灯：悬浮透明玻璃带 + 边缘羽化 ===== */
+:root[data-style='optical-glass'] .pf-marquee {
+  width: min(var(--content-width), calc(100% - var(--page-pad) * 2));
+  margin: 0 auto;
+  border-radius: 999px;
+  padding-block: 1.15rem;
+  border: 1px solid var(--og-stroke);
+  background: var(--og-glass);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  box-shadow: var(--og-shadow);
+}
+
+:root[data-style='optical-glass'] .pf-marquee-track {
+  font-family: var(--font-display);
+  font-style: normal;
+  font-size: clamp(1.2rem, 2.4vw, 1.85rem);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+
+/* ===== 8. 首页 About：高透磨砂玻璃展板 ===== */
+:root[data-style='optical-glass'] #about > div > div:last-child {
+  padding: clamp(1.75rem, 4vw, 3rem);
+  border-radius: 28px;
+  border: 1px solid var(--og-stroke);
+  background: var(--og-glass);
+  backdrop-filter: blur(22px) saturate(170%);
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+  box-shadow: var(--og-shadow);
+}
+
+:root[data-style='optical-glass'] #about .flex.flex-wrap span {
+  border-radius: 999px;
+  border: 1px solid var(--og-stroke);
+  background: var(--og-glass-pill);
+  color: var(--color-accent);
+  font-weight: 600;
+  box-shadow: inset 0 1px 0 var(--og-rim);
+}
+
+/* ===== 9. 首页作品区：流体 Bento 圆角玻璃画廊 + 悬浮毛玻璃标题胶囊 ===== */
+:root[data-style='optical-glass'] .pf-works {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: 340px;
+  gap: 1.35rem;
+}
+
+:root[data-style='optical-glass'] .pf-works .pf-card:nth-child(n) {
+  grid-column: span 1;
+  grid-row: span 1;
+}
+
+:root[data-style='optical-glass'] .pf-works .pf-card:first-child {
+  grid-column: span 2;
+}
+
+:root[data-style='optical-glass'] .pf-works .pf-card:first-child:last-child,
+:root[data-style='optical-glass'] .pf-works .pf-card:nth-child(3):last-child {
+  grid-column: 1 / -1;
+}
+
+:root[data-style='optical-glass'] .pf-works .pf-card:nth-child(4) {
+  grid-column: span 2;
+}
+
+:root[data-style='optical-glass'] .pf-card {
+  border-radius: 24px;
+  border: 1px solid var(--og-stroke);
+  padding: 8px;
+  background: var(--og-glass);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  box-shadow: var(--og-shadow);
+  transition:
+    transform 420ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 360ms ease,
+    border-color 260ms ease;
+}
+
+:root[data-style='optical-glass'] .pf-card:hover {
+  transform: translateY(-5px);
+  border-color: color-mix(in srgb, var(--color-accent) 45%, transparent);
+  box-shadow: var(--og-shadow-hover);
+}
+
+:root[data-style='optical-glass'] .pf-card img {
+  border-radius: 17px;
+}
+
+:root[data-style='optical-glass'] .pf-card:hover img {
+  transform: scale(1.04);
+  filter: brightness(0.92);
+}
+
+:root[data-style='optical-glass'] .pf-gallery-badge {
+  top: 20px;
+  left: 20px;
+  border-radius: 999px;
+  border: 1px solid var(--og-caption-border);
+  background: var(--og-caption-bg);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+}
+
+:root[data-style='optical-glass'] .pf-card .pf-corner {
+  top: 20px;
+  right: 20px;
+  border-radius: 999px;
+  border: 1px solid var(--og-caption-border);
+  background: var(--og-caption-bg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+/* 悬浮毛玻璃标题胶囊，常态微显、悬停清晰浮起 */
+:root[data-style='optical-glass'] .pf-card .pf-info {
+  inset: auto 18px 18px 18px;
+  padding: 0.9rem 1.15rem;
+  border-radius: 16px;
+  border: 1px solid var(--og-caption-border);
+  background: var(--og-caption-bg);
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  color: #ffffff;
+  opacity: 0.92;
+  transition:
+    opacity 260ms ease,
+    transform 320ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+:root[data-style='optical-glass'] .pf-card:hover .pf-info {
+  opacity: 1;
+  transform: translateY(-3px);
+}
+
+:root[data-style='optical-glass'] .pf-card .pf-info > div {
+  transform: none;
+}
+
+:root[data-style='optical-glass'] .pf-card .pf-info > div:nth-child(2) {
+  font-size: clamp(1.15rem, 1.8vw, 1.45rem);
+  font-weight: 700;
+}
+
+/* ===== 10. 首页札记列表：圆角玻璃卡片行 ===== */
+:root[data-style='optical-glass'] #notes {
+  border-top: 0;
+}
+
+:root[data-style='optical-glass'] #notes .divide-y {
+  display: grid;
+  gap: 0.9rem;
+}
+
+:root[data-style='optical-glass'] #notes .divide-y > a {
+  padding: 1.45rem 1.75rem;
+  border-radius: 22px;
+  border: 1px solid var(--og-stroke) !important;
+  background: var(--og-glass);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  box-shadow: var(--og-shadow);
+  transition:
+    transform 260ms ease,
+    box-shadow 260ms ease,
+    border-color 220ms ease;
+}
+
+:root[data-style='optical-glass'] #notes .divide-y > a:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--color-accent) 45%, transparent) !important;
+  box-shadow: var(--og-shadow-hover);
+}
+
+/* ===== 11. 内页通用：页头、按钮、标签、分页 ===== */
+:root[data-style='optical-glass'] .page-head {
+  border-bottom: 0;
+  padding-top: clamp(2.75rem, 6vw, 4.75rem);
+}
+
+:root[data-style='optical-glass'] .page-head::after {
+  width: 4rem;
+  height: 3px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--color-accent), #38bdf8);
+}
+
+:root[data-style='optical-glass'] .eyebrow {
+  padding: 0.32rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid var(--og-stroke);
+  background: var(--og-glass);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: inset 0 1px 0 var(--og-rim);
+  letter-spacing: 0.16em;
+}
+
+:root[data-style='optical-glass'] .eyebrow::before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-accent);
+}
+
+:root[data-style='optical-glass'] .button {
+  border-radius: 999px;
+  border: 1px solid var(--og-stroke);
+  background: var(--og-glass-strong);
+  color: var(--color-accent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: var(--og-shadow);
+}
+
+:root[data-style='optical-glass'] .button:hover {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-on-accent);
+  box-shadow: var(--og-shadow-hover);
+}
+
+:root[data-style='optical-glass'] .tag-cloud a,
+:root[data-style='optical-glass'] .tech-list li,
+:root[data-style='optical-glass'] .pagination a {
+  border-radius: 999px;
+  border: 1px solid var(--og-stroke);
+  background: var(--og-glass);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: inset 0 1px 0 var(--og-rim);
+}
+
+:root[data-style='optical-glass'] .tag-cloud a:hover,
+:root[data-style='optical-glass'] .pagination a:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+  background: var(--og-glass-strong);
+}
+
+/* ===== 12. 作品集页 (/works/)：空间玻璃画廊卡 ===== */
+:root[data-style='optical-glass'] .work-list {
+  gap: 1.65rem;
+}
+
+:root[data-style='optical-glass'] .work-card {
+  padding: 0.85rem;
+  border-radius: 26px;
+  border: 1px solid var(--og-stroke);
+  background: var(--og-glass);
+  backdrop-filter: blur(22px) saturate(170%);
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+  box-shadow: var(--og-shadow);
+}
+
+:root[data-style='optical-glass'] .work-card:hover {
+  transform: translateY(-5px);
+  border-color: color-mix(in srgb, var(--color-accent) 42%, transparent);
+  box-shadow: var(--og-shadow-hover);
+}
+
+:root[data-style='optical-glass'] .work-card-media {
+  border-radius: 18px;
+  border-bottom: 0;
+}
+
+:root[data-style='optical-glass'] .work-card-badge {
+  border-radius: 999px;
+  border: 1px solid var(--og-caption-border);
+  background: var(--og-caption-bg);
+}
+
+:root[data-style='optical-glass'] .work-card-body {
+  padding: 1.25rem 0.75rem 0.65rem;
+}
+
+/* ===== 13. 作品详情页 (/works/[slug])：玻璃主画框 + 玻璃胶囊 EXIF ===== */
+:root[data-style='optical-glass'] .article-image-trigger {
+  padding: 0.85rem;
+  border-radius: 28px;
+  border: 1px solid var(--og-stroke);
+  background: var(--og-glass);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  box-shadow: var(--og-shadow);
+}
+
+:root[data-style='optical-glass'] .article-image {
+  border-radius: 20px;
+  border: 0;
+  box-shadow: var(--og-shadow);
+}
+
+:root[data-style='optical-glass'] .article-image-trigger .article-image {
+  box-shadow: none;
+}
+
+:root[data-style='optical-glass'] .work-exif-bar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
+  gap: 0.75rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+:root[data-style='optical-glass'] .work-exif-item {
+  padding: 0.85rem 1rem;
+  border-radius: 18px;
+  border: 1px solid var(--og-stroke);
+  background: var(--og-glass);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  box-shadow: var(--og-shadow);
+}
+
+:root[data-style='optical-glass'] .work-gallery-item {
+  padding: 0.6rem;
+  border-radius: 22px;
+  border: 1px solid var(--og-stroke);
+  background: var(--og-glass);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: var(--og-shadow);
+}
+
+:root[data-style='optical-glass'] .work-gallery-item img {
+  border-radius: 16px;
+}
+
+/* ===== 14. 博客索引、标签页、博文阅读与评论 ===== */
+:root[data-style='optical-glass'] .entry-card {
+  border-radius: 24px;
+  border: 1px solid var(--og-stroke);
+  background: var(--og-glass);
+  backdrop-filter: blur(20px) saturate(170%);
+  -webkit-backdrop-filter: blur(20px) saturate(170%);
+  box-shadow: var(--og-shadow);
+}
+
+:root[data-style='optical-glass'] .entry-card:hover {
+  transform: translateY(-3px);
+  border-color: color-mix(in srgb, var(--color-accent) 42%, transparent);
+  box-shadow: var(--og-shadow-hover);
+}
+
+:root[data-style='optical-glass'] .article-toc {
+  padding: 1.35rem;
+  border-radius: 22px;
+  border: 1px solid var(--og-stroke);
+  background: var(--og-glass);
+  backdrop-filter: blur(20px) saturate(170%);
+  -webkit-backdrop-filter: blur(20px) saturate(170%);
+  box-shadow: var(--og-shadow);
+}
+
+:root[data-style='optical-glass'] .prose {
+  padding: clamp(1.5rem, 3.5vw, 2.75rem);
+  border-radius: 26px;
+  border: 1px solid var(--og-stroke);
+  background: var(--og-glass);
+  backdrop-filter: blur(22px) saturate(170%);
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+  box-shadow: var(--og-shadow);
+}
+
+:root[data-style='optical-glass'] .prose:empty {
+  display: none;
+}
+
+:root[data-style='optical-glass'] .prose blockquote {
+  margin-inline: 0;
+  padding: 1rem 1.35rem;
+  border-radius: 16px;
+  border-left: 3px solid var(--color-accent);
+  background: var(--color-soft);
+}
+
+:root[data-style='optical-glass'] .post-nav {
+  gap: 1rem;
+  background: transparent;
+  border: 0;
+}
+
+:root[data-style='optical-glass'] .post-nav > * {
+  border-radius: 20px;
+  border: 1px solid var(--og-stroke);
+  background: var(--og-glass);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: var(--og-shadow);
+}
+
+:root[data-style='optical-glass'] .post-nav a:hover {
+  border-color: var(--color-accent);
+  box-shadow: var(--og-shadow-hover);
+}
+
+/* ===== 15. 关于页 (/about/)：三联悬浮磨砂玻璃卡 ===== */
+:root[data-style='optical-glass'] .about-ledger {
+  gap: 1.25rem;
+  background: transparent;
+  border: 0;
+}
+
+:root[data-style='optical-glass'] .about-ledger article {
+  border-radius: 24px;
+  border: 1px solid var(--og-stroke);
+  background: var(--og-glass);
+  backdrop-filter: blur(20px) saturate(170%);
+  -webkit-backdrop-filter: blur(20px) saturate(170%);
+  box-shadow: var(--og-shadow);
+}
+
+:root[data-style='optical-glass'] .about-ledger article::before {
+  display: none;
+}
+
+:root[data-style='optical-glass'] .about-ledger span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+  font-weight: 700;
+  margin-bottom: 1.25rem;
+}
+
+:root[data-style='optical-glass'] .about-closing {
+  border-top: 0;
+}
+
+/* ===== 16. 搜索页 (/search/) ===== */
+:root[data-style='optical-glass'] #search {
+  padding: 1.5rem;
+  border-radius: 24px;
+  border: 1px solid var(--og-stroke);
+  background: var(--og-glass);
+  backdrop-filter: blur(22px) saturate(170%);
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+  box-shadow: var(--og-shadow);
+  --pagefind-ui-background: var(--og-glass-strong);
+  --pagefind-ui-border: var(--color-line);
+  --pagefind-ui-border-radius: 14px;
+}
+
+:root[data-style='optical-glass'] .search-fallback {
+  border-radius: 14px;
+  background: var(--og-glass-strong);
+}
+
+/* ===== 17. 联系区 (#contact)：悬浮极光棱镜玻璃卡片 ===== */
+:root[data-style='optical-glass'] #contact {
+  --color-accent: #a5b4fc;
+  width: min(var(--content-width), calc(100% - var(--page-pad) * 2));
+  margin: 2rem auto;
+  border-radius: 32px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background:
+    radial-gradient(circle 420px at 16% 18%, rgba(99, 102, 241, 0.36), transparent 65%),
+    radial-gradient(circle 380px at 86% 80%, rgba(56, 189, 248, 0.28), transparent 65%), #0e1326 !important;
+  color: #f1f5ff !important;
+  box-shadow: 0 32px 72px -24px rgba(15, 23, 56, 0.52);
+}
+
+:root[data-style='optical-glass'] #contact .pf-contact-bg {
+  color: rgba(255, 255, 255, 0.04) !important;
+}
+
+:root[data-style='optical-glass'] #contact a[href^='mailto:'] > span:first-child {
+  border-color: rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+:root[data-style='optical-glass'] #contact .self-end .mb-3 {
+  color: rgba(203, 213, 225, 0.68);
+}
+
+/* ===== 18. 悬浮毛玻璃页脚 ===== */
+:root[data-style='optical-glass'] .site-footer {
+  margin-bottom: 1.25rem;
+  padding: 1.15rem 1.65rem;
+  border-radius: 24px;
+  border: 1px solid var(--og-stroke);
+  background: var(--og-glass);
+  backdrop-filter: blur(20px) saturate(170%);
+  -webkit-backdrop-filter: blur(20px) saturate(170%);
+  box-shadow: var(--og-shadow);
+}
+
+:root[data-style='optical-glass'] .social-links a {
+  border-radius: 999px;
+  border: 1px solid var(--og-stroke);
+  background: var(--og-glass-pill);
+  box-shadow: inset 0 1px 0 var(--og-rim);
+}
+
+/* ===== 19. 看片灯箱 ===== */
+:root[data-style='optical-glass'] .pf-lightbox {
+  background: rgba(8, 11, 20, 0.86);
+  backdrop-filter: blur(28px) saturate(160%);
+  -webkit-backdrop-filter: blur(28px) saturate(160%);
+}
+
+:root[data-style='optical-glass'] .pf-lightbox img {
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+:root[data-style='optical-glass'] .pf-lb-btn {
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.26);
+}
+
+/* ===== 20. 移动端适配 ===== */
+@media (max-width: 1024px) {
+  :root[data-style='optical-glass'] .pf-works {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: 310px;
+  }
+
+  :root[data-style='optical-glass'] .pf-works .pf-card:first-child,
+  :root[data-style='optical-glass'] .pf-works .pf-card:nth-child(4) {
+    grid-column: span 2;
+  }
+}
+
+@media (max-width: 760px) {
+  :root[data-style='optical-glass'] .site-header {
+    border-radius: 24px;
+    top: 0.6rem;
+    margin-top: 0.6rem;
+  }
+
+  :root[data-style='optical-glass'] .site-header-inner {
+    padding: 0.65rem 0.9rem;
+  }
+
+  :root[data-style='optical-glass'] .pf-marquee {
+    border-radius: 20px;
+  }
+
+  :root[data-style='optical-glass'] .pf-works {
+    grid-template-columns: 1fr;
+    grid-auto-rows: 300px;
+  }
+
+  :root[data-style='optical-glass'] .pf-works .pf-card:nth-child(n) {
+    grid-column: span 1;
+  }
+
+  :root[data-style='optical-glass'] .about-ledger {
+    grid-template-columns: 1fr;
+  }
+
+  :root[data-style='optical-glass'] #contact {
+    border-radius: 24px;
+  }
+}

@@ -1,0 +1,895 @@
+/*
+ * Template #6: darkroom-amber (暗房红光 · Safelight Lab)
+ * ----------------------------------------------------------------
+ * Analog silver-gelatin darkroom & contact-sheet proof table:
+ * OC amber-red safelight illumination, GraLab exposure timer digits,
+ * 3-column black-rebate contact sheets, chinagraph red grease-pencil
+ * corner crop brackets, optical reticle cursor, and monospace specs.
+ *
+ * Scoped strictly under `:root[data-style='darkroom-amber']`, defaulting
+ * to dark safelight mode when unset, with a complete silver-gelatin
+ * baryta proof-room light mode when toggled.
+ */
+
+/* ===== 1. Light Mode Tokens: 银盐印相桌 · 红蜡笔裁切标记 ===== */
+:root[data-style='darkroom-amber'],
+:root[data-style='darkroom-amber'][data-theme='light'] {
+  --color-bg: #f4efe8;
+  --color-surface: #eae2d6;
+  --color-soft: #dfd5c6;
+  --color-text: #1b1210;
+  --color-muted: #6c574c;
+  --color-line: #cdbfb0;
+  --color-line-strong: #967f6f;
+  --color-accent: #c83719;
+  --color-accent-hover: #9f270e;
+  --color-accent-soft: rgba(200, 55, 25, 0.13);
+  --color-on-accent: #faf5ef;
+  --hairline: 1px solid var(--color-line);
+
+  --dr-amber: #b35f0f;
+  --dr-glow: rgba(200, 55, 25, 0.16);
+  --dr-overhead: rgba(200, 55, 25, 0.08);
+  --dr-grid-line: rgba(108, 87, 76, 0.075);
+  --dr-rebate: #1a1210;
+  --dr-rebate-fg: #f3e4d8;
+  --dr-timer-bg: #1e1310;
+  --dr-timer-fg: #ff6940;
+  --dr-timer-sub: #c69c87;
+  --dr-header-bg: rgba(244, 239, 232, 0.9);
+  --dr-contact-bg: #150c0a;
+  --dr-contact-fg: #f3e4d8;
+  --dr-contact-muted: #a68b7c;
+
+  --font-display: 'Manrope Variable', 'Manrope', system-ui, sans-serif;
+  --font-body: 'Manrope Variable', 'Manrope', system-ui, sans-serif;
+  --content-width: 1420px;
+  --page-pad: clamp(1rem, 3.2vw, 3rem);
+  --tpl-radius: 3px;
+  --tpl-card-radius: 3px;
+  scroll-padding-top: 6rem;
+}
+
+/* ===== 2. Dark Mode Tokens: 暗房安全灯 · OC 红琥珀微光 ===== */
+@media (prefers-color-scheme: dark) {
+  :root[data-style='darkroom-amber']:not([data-theme='light']) {
+    --color-bg: #0c0706;
+    --color-surface: #160e0c;
+    --color-soft: #221613;
+    --color-text: #f3e4d8;
+    --color-muted: #a68c7d;
+    --color-line: #36231d;
+    --color-line-strong: #613d32;
+    --color-accent: #f0532c;
+    --color-accent-hover: #ff714c;
+    --color-accent-soft: rgba(240, 83, 44, 0.18);
+    --color-on-accent: #0c0706;
+
+    --dr-amber: #f5a642;
+    --dr-glow: rgba(240, 83, 44, 0.34);
+    --dr-overhead: rgba(240, 83, 44, 0.14);
+    --dr-grid-line: rgba(240, 83, 44, 0.055);
+    --dr-rebate: #060303;
+    --dr-rebate-fg: #f3e4d8;
+    --dr-timer-bg: #070403;
+    --dr-timer-fg: #ff6238;
+    --dr-timer-sub: #a88777;
+    --dr-header-bg: rgba(12, 7, 6, 0.9);
+    --dr-contact-bg: #090504;
+    --dr-contact-fg: #f3e4d8;
+    --dr-contact-muted: #9f8476;
+  }
+}
+
+:root[data-style='darkroom-amber'][data-theme='dark'] {
+  --color-bg: #0c0706;
+  --color-surface: #160e0c;
+  --color-soft: #221613;
+  --color-text: #f3e4d8;
+  --color-muted: #a68c7d;
+  --color-line: #36231d;
+  --color-line-strong: #613d32;
+  --color-accent: #f0532c;
+  --color-accent-hover: #ff714c;
+  --color-accent-soft: rgba(240, 83, 44, 0.18);
+  --color-on-accent: #0c0706;
+
+  --dr-amber: #f5a642;
+  --dr-glow: rgba(240, 83, 44, 0.34);
+  --dr-overhead: rgba(240, 83, 44, 0.14);
+  --dr-grid-line: rgba(240, 83, 44, 0.055);
+  --dr-rebate: #060303;
+  --dr-rebate-fg: #f3e4d8;
+  --dr-timer-bg: #070403;
+  --dr-timer-fg: #ff6238;
+  --dr-timer-sub: #a88777;
+  --dr-header-bg: rgba(12, 7, 6, 0.9);
+  --dr-contact-bg: #090504;
+  --dr-contact-fg: #f3e4d8;
+  --dr-contact-muted: #9f8476;
+}
+
+/* ===== 3. 暗房标尺底板 + 安全灯顶部漫射光（铺在 html，零接缝） ===== */
+:root[data-style='darkroom-amber'] {
+  min-height: 100%;
+  background-color: var(--color-bg);
+  background-image:
+    linear-gradient(to right, var(--dr-grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--dr-grid-line) 1px, transparent 1px),
+    radial-gradient(ellipse 85% 44% at 50% 0%, var(--dr-overhead) 0%, transparent 72%);
+  background-size:
+    36px 36px,
+    36px 36px,
+    100% 100%;
+  background-repeat: repeat, repeat, no-repeat;
+}
+
+:root[data-style='darkroom-amber'] body {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  background: transparent;
+}
+
+:root[data-style='darkroom-amber'] main {
+  flex: 1;
+}
+
+:root[data-style='darkroom-amber'] :is(h1, h2, h3) {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
+:root[data-style='darkroom-amber'] .pf-serif {
+  font-family: var(--font-display);
+}
+
+/* ===== 4. 光学放大机对焦十字光标 ===== */
+:root[data-style='darkroom-amber'] .pf-cursor {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1.5px solid var(--color-accent);
+  background: transparent;
+  mix-blend-mode: normal;
+  box-shadow: 0 0 12px var(--dr-glow);
+}
+
+:root[data-style='darkroom-amber'] .pf-cursor::before {
+  content: '';
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  transform: translate(-50%, -50%);
+}
+
+:root[data-style='darkroom-amber'] .pf-cursor.hover {
+  width: 42px;
+  height: 42px;
+  background: var(--color-accent-soft);
+}
+
+:root[data-style='darkroom-amber'] .pf-cursor.view {
+  width: 78px;
+  height: 78px;
+  border-radius: 4px;
+  border: 1.5px solid var(--color-accent);
+  background: rgba(12, 7, 6, 0.78);
+}
+
+:root[data-style='darkroom-amber'] .pf-cursor.view::before {
+  display: none;
+}
+
+:root[data-style='darkroom-amber'] .pf-cursor.view::after {
+  content: 'LOUPE';
+  font-family: var(--font-mono);
+  color: var(--color-accent);
+  letter-spacing: 0.22em;
+}
+
+/* ===== 5. 顶栏：安全灯状态指示灯 + 暗房控制条 ===== */
+:root[data-style='darkroom-amber'] .site-header {
+  background: var(--dr-header-bg);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--color-line-strong);
+}
+
+:root[data-style='darkroom-amber'] .site-header-inner {
+  padding-block: 0.9rem;
+}
+
+:root[data-style='darkroom-amber'] .brand {
+  gap: 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* OC 安全灯指示灯珠 */
+:root[data-style='darkroom-amber'] .brand-mark {
+  width: 0.78rem;
+  height: 0.78rem;
+  border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--color-accent) 45%, transparent);
+  background: var(--color-accent);
+  box-shadow:
+    0 0 12px var(--dr-glow),
+    0 0 4px var(--color-accent);
+  flex: none;
+}
+
+:root[data-style='darkroom-amber'] .site-nav {
+  gap: clamp(0.85rem, 2vw, 1.75rem);
+}
+
+:root[data-style='darkroom-amber'] .site-nav a {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 0.45rem 0.65rem;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background-image: none;
+  transition:
+    color 180ms ease,
+    border-color 180ms ease,
+    background-color 180ms ease;
+}
+
+:root[data-style='darkroom-amber'] .site-nav a:hover {
+  color: var(--color-accent);
+  border-color: var(--color-line);
+}
+
+:root[data-style='darkroom-amber'] .site-nav a[aria-current='page'] {
+  color: var(--color-accent);
+  background: var(--color-accent-soft);
+  border-color: color-mix(in srgb, var(--color-accent) 45%, transparent);
+}
+
+:root[data-style='darkroom-amber'] .style-switcher-btn,
+:root[data-style='darkroom-amber'] .theme-toggle {
+  border-radius: 3px;
+  border: 1px solid var(--color-line-strong);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-family: var(--font-mono);
+}
+
+:root[data-style='darkroom-amber'] .style-switcher-btn:hover,
+:root[data-style='darkroom-amber'] .theme-toggle:hover,
+:root[data-style='darkroom-amber'] .style-switcher.is-open .style-switcher-btn {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+  box-shadow: 0 0 14px var(--dr-glow);
+}
+
+:root[data-style='darkroom-amber'] .style-switcher-menu {
+  border-radius: 4px;
+  border: 1px solid var(--color-line-strong);
+  background: var(--color-surface);
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.45);
+}
+
+:root[data-style='darkroom-amber'] .style-option {
+  border-radius: 3px;
+}
+
+:root[data-style='darkroom-amber'] .style-option.is-active {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+}
+
+/* ===== 6. 首页 Hero：暗房曝光计时器 + 红蜡笔裁切尺框 ===== */
+:root[data-style='darkroom-amber'] #profile {
+  border-bottom: 1px solid var(--color-line);
+}
+
+:root[data-style='darkroom-amber'] #profile .mb-8 {
+  font-family: var(--font-mono);
+  color: var(--color-accent);
+}
+
+:root[data-style='darkroom-amber'] .pf-hero-title {
+  font-weight: 800;
+  font-size: clamp(2.3rem, 7.6vw, 5.8rem);
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+}
+
+/* 暗房 GraLab 发光数字计时器 */
+:root[data-style='darkroom-amber'] #profile .mt-8.flex {
+  gap: 0.9rem;
+}
+
+:root[data-style='darkroom-amber'] #profile .mt-8.flex > div {
+  min-width: 112px;
+  padding: 0.85rem 1.05rem;
+  border-radius: 3px;
+  border: 1px solid var(--color-line-strong);
+  border-top: 2px solid var(--color-accent);
+  background: var(--dr-timer-bg);
+  box-shadow:
+    inset 0 2px 10px rgba(0, 0, 0, 0.55),
+    0 8px 20px -10px var(--dr-glow);
+}
+
+:root[data-style='darkroom-amber'] #profile .mt-8.flex .pf-serif {
+  font-family: var(--font-mono);
+  font-size: 1.7rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+:root[data-style='darkroom-amber'] #profile .mt-8.flex .pf-serif span {
+  font-style: normal;
+  color: var(--dr-timer-fg);
+  text-shadow: 0 0 12px var(--dr-glow);
+}
+
+:root[data-style='darkroom-amber'] #profile .mt-8.flex > div > div:last-child {
+  font-family: var(--font-mono);
+  color: var(--dr-timer-sub);
+  margin-top: 0.45rem;
+}
+
+/* 肖像：暗房放大机尺板 + 红蜡笔裁切四角 */
+:root[data-style='darkroom-amber'] .pf-portrait {
+  overflow: visible;
+}
+
+:root[data-style='darkroom-amber'] .pf-portrait::after {
+  display: none;
+}
+
+:root[data-style='darkroom-amber'] .pf-portrait > div:first-child {
+  position: relative;
+  padding: 14px;
+  background: var(--dr-rebate);
+  border: 1px solid var(--color-line-strong);
+  box-shadow:
+    0 24px 56px -20px rgba(0, 0, 0, 0.65),
+    0 0 0 1px rgba(240, 83, 44, 0.16);
+}
+
+:root[data-style='darkroom-amber'] .pf-portrait > div:first-child::before {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--color-accent), var(--color-accent)) 0 0 / 20px 2px no-repeat,
+    linear-gradient(var(--color-accent), var(--color-accent)) 0 0 / 2px 20px no-repeat,
+    linear-gradient(var(--color-accent), var(--color-accent)) 100% 0 / 20px 2px no-repeat,
+    linear-gradient(var(--color-accent), var(--color-accent)) 100% 0 / 2px 20px no-repeat,
+    linear-gradient(var(--color-accent), var(--color-accent)) 0 100% / 20px 2px no-repeat,
+    linear-gradient(var(--color-accent), var(--color-accent)) 0 100% / 2px 20px no-repeat,
+    linear-gradient(var(--color-accent), var(--color-accent)) 100% 100% / 20px 2px no-repeat,
+    linear-gradient(var(--color-accent), var(--color-accent)) 100% 100% / 2px 20px no-repeat;
+}
+
+:root[data-style='darkroom-amber'] .pf-portrait > div:last-child {
+  background: var(--dr-timer-bg);
+  color: var(--dr-rebate-fg);
+  border: 1px solid var(--color-line-strong);
+  border-left: 3px solid var(--color-accent);
+  font-family: var(--font-mono);
+}
+
+:root[data-style='darkroom-amber'] .pf-portrait > div:last-child .pf-serif {
+  font-family: var(--font-mono);
+  color: var(--dr-timer-fg);
+}
+
+:root[data-style='darkroom-amber'] .pf-scroll-hint {
+  background: linear-gradient(to bottom, transparent, var(--color-accent) 55%, transparent);
+}
+
+/* ===== 7. 跑马灯：暗房曝光试条刻度带 ===== */
+:root[data-style='darkroom-amber'] .pf-marquee {
+  position: relative;
+  padding-block: 1.45rem 1.2rem;
+  background: var(--dr-rebate);
+  border-top: 1px solid var(--color-accent);
+  border-bottom: 1px solid var(--color-line-strong);
+  background-image: repeating-linear-gradient(
+    to right,
+    rgba(240, 83, 44, 0.55) 0 1px,
+    transparent 1px 16px
+  );
+  background-size: 100% 7px;
+  background-position: top left;
+  background-repeat: no-repeat;
+}
+
+:root[data-style='darkroom-amber'] .pf-marquee-track {
+  font-family: var(--font-mono);
+  font-style: normal;
+  font-size: clamp(1.1rem, 2.2vw, 1.55rem);
+  letter-spacing: 0.16em;
+  color: var(--dr-rebate-fg);
+}
+
+/* ===== 8. 首页 About：显影实验笔记面板 ===== */
+:root[data-style='darkroom-amber'] #about > div > div:last-child {
+  padding: clamp(1.5rem, 3.5vw, 2.75rem);
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-top: 2px solid var(--color-accent);
+  border-radius: 3px;
+}
+
+:root[data-style='darkroom-amber'] #about .flex.flex-wrap span {
+  border-radius: 2px;
+  border-color: var(--color-line-strong);
+  background: var(--color-bg);
+  color: var(--dr-amber);
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+}
+
+/* ===== 9. 首页作品区：3 栏银盐接触印相表（胶片黑边 + 红蜡笔裁切框） ===== */
+:root[data-style='darkroom-amber'] .pf-works {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: auto;
+  gap: 1.5rem;
+  counter-reset: dr-frame;
+}
+
+:root[data-style='darkroom-amber'] .pf-works .pf-card:nth-child(n) {
+  grid-column: span 1;
+  grid-row: span 1;
+}
+
+:root[data-style='darkroom-amber'] .pf-card {
+  counter-increment: dr-frame;
+  display: flex;
+  flex-direction: column;
+  padding: 0.75rem;
+  background: var(--dr-rebate);
+  border: 1px solid var(--color-line);
+  border-radius: 3px;
+  overflow: visible;
+  transition:
+    border-color 240ms ease,
+    box-shadow 260ms ease,
+    transform 260ms ease;
+}
+
+/* 接触表片边编号 */
+:root[data-style='darkroom-amber'] .pf-card::before {
+  content: 'EXP. ' counter(dr-frame, decimal-leading-zero) 'A  //  SILVER PROOF';
+  display: block;
+  margin-bottom: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.2em;
+  color: var(--dr-amber);
+  opacity: 0.85;
+}
+
+/* 红蜡笔裁切四角 */
+:root[data-style='darkroom-amber'] .pf-card::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  pointer-events: none;
+  opacity: 0.28;
+  transition: opacity 240ms ease;
+  background:
+    linear-gradient(var(--color-accent), var(--color-accent)) 0 0 / 16px 2px no-repeat,
+    linear-gradient(var(--color-accent), var(--color-accent)) 0 0 / 2px 16px no-repeat,
+    linear-gradient(var(--color-accent), var(--color-accent)) 100% 0 / 16px 2px no-repeat,
+    linear-gradient(var(--color-accent), var(--color-accent)) 100% 0 / 2px 16px no-repeat,
+    linear-gradient(var(--color-accent), var(--color-accent)) 0 100% / 16px 2px no-repeat,
+    linear-gradient(var(--color-accent), var(--color-accent)) 0 100% / 2px 16px no-repeat,
+    linear-gradient(var(--color-accent), var(--color-accent)) 100% 100% / 16px 2px no-repeat,
+    linear-gradient(var(--color-accent), var(--color-accent)) 100% 100% / 2px 16px no-repeat;
+}
+
+:root[data-style='darkroom-amber'] .pf-card:hover {
+  border-color: var(--color-accent);
+  box-shadow: 0 18px 36px -16px var(--dr-glow);
+  transform: translateY(-3px);
+}
+
+:root[data-style='darkroom-amber'] .pf-card:hover::after {
+  opacity: 1;
+}
+
+:root[data-style='darkroom-amber'] .pf-card img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transition:
+    transform 600ms cubic-bezier(0.16, 1, 0.3, 1),
+    filter 300ms ease;
+}
+
+:root[data-style='darkroom-amber'] .pf-card:hover img {
+  transform: scale(1.02);
+  filter: contrast(1.04);
+}
+
+:root[data-style='darkroom-amber'] .pf-gallery-badge {
+  top: 2.35rem;
+  left: 1.2rem;
+  border-radius: 2px;
+  border: 1px solid var(--color-accent);
+  background: rgba(12, 7, 6, 0.86);
+  color: var(--dr-timer-fg);
+}
+
+:root[data-style='darkroom-amber'] .pf-card .pf-corner {
+  top: 2.35rem;
+  right: 1.2rem;
+  border-radius: 2px;
+  border-color: var(--color-accent);
+  background: rgba(12, 7, 6, 0.82);
+  color: var(--color-accent);
+}
+
+:root[data-style='darkroom-amber'] .pf-card .pf-info {
+  position: static;
+  opacity: 1;
+  background: transparent;
+  padding: 0.85rem 0.15rem 0.15rem;
+  color: var(--dr-rebate-fg);
+  border-top: 1px dashed rgba(240, 83, 44, 0.35);
+  margin-top: 0.75rem;
+}
+
+:root[data-style='darkroom-amber'] .pf-card .pf-info > div {
+  transform: none;
+}
+
+:root[data-style='darkroom-amber'] .pf-card .pf-info > div:nth-child(1) {
+  display: none;
+}
+
+:root[data-style='darkroom-amber'] .pf-card .pf-info > div:nth-child(2) {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+:root[data-style='darkroom-amber'] .pf-card .pf-info > div:nth-child(3) {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--dr-timer-sub);
+  opacity: 1;
+  margin-top: 0.35rem;
+}
+
+/* ===== 10. 首页札记列表：暗房冲洗日志行 ===== */
+:root[data-style='darkroom-amber'] #notes .divide-y > a {
+  padding-inline: 1rem;
+  border-left: 2px solid var(--color-line);
+  transition:
+    background-color 200ms ease,
+    border-color 200ms ease;
+}
+
+:root[data-style='darkroom-amber'] #notes .divide-y > a:hover {
+  background: var(--color-surface);
+  border-left-color: var(--color-accent);
+}
+
+/* ===== 11. 内页通用：页头、按钮、标签、分页 ===== */
+:root[data-style='darkroom-amber'] .eyebrow {
+  font-family: var(--font-mono);
+  color: var(--color-accent);
+  letter-spacing: 0.22em;
+}
+
+:root[data-style='darkroom-amber'] .eyebrow::before {
+  content: '// ';
+  letter-spacing: 0.05em;
+}
+
+:root[data-style='darkroom-amber'] .page-head::after {
+  width: 5rem;
+  height: 2px;
+  background: var(--color-accent);
+  box-shadow: 0 0 10px var(--dr-glow);
+}
+
+:root[data-style='darkroom-amber'] .button {
+  border-radius: 3px;
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  border: 1px solid var(--color-accent);
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+}
+
+:root[data-style='darkroom-amber'] .button:hover {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  box-shadow: 0 0 18px var(--dr-glow);
+}
+
+:root[data-style='darkroom-amber'] .tag-cloud a,
+:root[data-style='darkroom-amber'] .tech-list li,
+:root[data-style='darkroom-amber'] .pagination a {
+  border-radius: 2px;
+  font-family: var(--font-mono);
+  background: var(--color-surface);
+  border: 1px solid var(--color-line-strong);
+}
+
+:root[data-style='darkroom-amber'] .tag-cloud a:hover,
+:root[data-style='darkroom-amber'] .pagination a:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+  box-shadow: 0 0 10px var(--dr-glow);
+}
+
+/* ===== 12. 作品集页 (/works/)：印相档案卡 ===== */
+:root[data-style='darkroom-amber'] .work-list {
+  counter-reset: dr-work;
+}
+
+:root[data-style='darkroom-amber'] .work-card {
+  counter-increment: dr-work;
+  border-radius: 3px;
+  border: 1px solid var(--color-line-strong);
+  background: var(--color-surface);
+}
+
+:root[data-style='darkroom-amber'] .work-card:hover {
+  border-color: var(--color-accent);
+  box-shadow: 0 18px 36px -18px var(--dr-glow);
+}
+
+:root[data-style='darkroom-amber'] .work-card-media {
+  padding: 0.65rem;
+  background: var(--dr-rebate);
+  border-bottom: 1px solid var(--color-line-strong);
+}
+
+:root[data-style='darkroom-amber'] .work-card-badge {
+  top: 1.1rem;
+  right: 1.1rem;
+  border-radius: 2px;
+  border: 1px solid var(--color-accent);
+  background: rgba(12, 7, 6, 0.88);
+  color: var(--dr-timer-fg);
+}
+
+:root[data-style='darkroom-amber'] .work-card-body .entry-meta {
+  font-family: var(--font-mono);
+  color: var(--dr-amber);
+}
+
+:root[data-style='darkroom-amber'] .work-card-body .entry-meta::before {
+  content: 'PROOF ' counter(dr-work, decimal-leading-zero) ' · ';
+  color: var(--color-accent);
+}
+
+/* ===== 13. 作品详情页 (/works/[slug])：放大机尺板 + 显影配方 EXIF 舱 ===== */
+:root[data-style='darkroom-amber'] .article-image-trigger {
+  position: relative;
+  padding: 1rem;
+  background: var(--dr-rebate);
+  border: 1px solid var(--color-line-strong);
+}
+
+:root[data-style='darkroom-amber'] .work-exif-bar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 0.75rem;
+  padding: 1rem;
+  border-radius: 3px;
+  border: 1px solid var(--color-line-strong);
+  border-top: 2px solid var(--color-accent);
+  background: var(--dr-timer-bg);
+}
+
+:root[data-style='darkroom-amber'] .work-exif-item {
+  padding: 0.5rem 0.7rem;
+  border: 1px solid rgba(240, 83, 44, 0.22);
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+:root[data-style='darkroom-amber'] .work-exif-item dt {
+  font-family: var(--font-mono);
+  color: var(--dr-timer-sub);
+}
+
+:root[data-style='darkroom-amber'] .work-exif-item dd {
+  color: var(--dr-timer-fg);
+  font-weight: 600;
+}
+
+:root[data-style='darkroom-amber'] .work-gallery-item {
+  padding: 0.55rem;
+  border-radius: 3px;
+  background: var(--dr-rebate);
+  border: 1px solid var(--color-line-strong);
+}
+
+:root[data-style='darkroom-amber'] .work-gallery-item:hover {
+  border-color: var(--color-accent);
+}
+
+/* ===== 14. 博客索引、标签页、博文阅读与评论 ===== */
+:root[data-style='darkroom-amber'] .entry-card {
+  border-radius: 3px;
+  border: 1px solid var(--color-line-strong);
+  border-left: 3px solid var(--color-accent);
+  background: var(--color-surface);
+}
+
+:root[data-style='darkroom-amber'] .entry-card:hover {
+  border-color: var(--color-accent);
+  box-shadow: 0 14px 32px -16px var(--dr-glow);
+}
+
+:root[data-style='darkroom-amber'] .entry-meta {
+  font-family: var(--font-mono);
+  color: var(--dr-amber);
+}
+
+:root[data-style='darkroom-amber'] .article-toc {
+  padding: 1.15rem 1.25rem;
+  border-radius: 3px;
+  border: 1px solid var(--color-line-strong);
+  border-top: 2px solid var(--color-accent);
+  background: var(--color-surface);
+}
+
+:root[data-style='darkroom-amber'] .article-toc a {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+}
+
+:root[data-style='darkroom-amber'] .prose blockquote {
+  margin-inline: 0;
+  padding: 1rem 1.35rem;
+  border-left: 3px solid var(--color-accent);
+  background: var(--color-surface);
+}
+
+:root[data-style='darkroom-amber'] .post-nav {
+  border-color: var(--color-line-strong);
+}
+
+:root[data-style='darkroom-amber'] .post-nav > * {
+  background: var(--color-surface);
+}
+
+:root[data-style='darkroom-amber'] .post-nav a:hover {
+  background: var(--color-soft);
+}
+
+/* ===== 15. 关于页 (/about/)：暗房器材参数三联卡 ===== */
+:root[data-style='darkroom-amber'] .about-ledger {
+  border-color: var(--color-line-strong);
+  background: var(--color-line-strong);
+}
+
+:root[data-style='darkroom-amber'] .about-ledger article {
+  background: var(--color-surface);
+}
+
+:root[data-style='darkroom-amber'] .about-ledger article::before {
+  width: 2.5rem;
+  height: 2px;
+  background: var(--color-accent);
+  box-shadow: 0 0 10px var(--dr-glow);
+}
+
+:root[data-style='darkroom-amber'] .about-ledger span {
+  color: var(--dr-amber);
+  font-weight: 700;
+}
+
+/* ===== 16. 搜索页 (/search/) ===== */
+:root[data-style='darkroom-amber'] #search {
+  --pagefind-ui-background: var(--color-surface);
+  --pagefind-ui-border: var(--color-line-strong);
+  --pagefind-ui-border-radius: 3px;
+  --pagefind-ui-font: var(--font-mono);
+}
+
+/* ===== 17. 联系区 (#contact) & 页脚 (.site-footer) ===== */
+:root[data-style='darkroom-amber'] #contact {
+  --color-accent: #f0532c;
+  background:
+    radial-gradient(ellipse 75% 65% at 22% 20%, rgba(240, 83, 44, 0.2), transparent 68%),
+    var(--dr-contact-bg) !important;
+  color: var(--dr-contact-fg) !important;
+  border-top: 2px solid var(--color-accent);
+}
+
+:root[data-style='darkroom-amber'] #contact .pf-contact-bg {
+  color: rgba(240, 83, 44, 0.05) !important;
+  font-family: var(--font-mono);
+  font-weight: 700;
+}
+
+:root[data-style='darkroom-amber'] #contact a[href^='mailto:'] > span:first-child {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 22px var(--dr-glow);
+}
+
+:root[data-style='darkroom-amber'] #contact .self-end .mb-3 {
+  font-family: var(--font-mono);
+  color: var(--dr-contact-muted);
+}
+
+:root[data-style='darkroom-amber'] .site-footer {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  border-top: 1px solid var(--color-line-strong);
+}
+
+:root[data-style='darkroom-amber'] .social-links a {
+  border-radius: 3px;
+  background: var(--color-surface);
+  border-color: var(--color-line-strong);
+}
+
+/* ===== 18. 看片灯箱 ===== */
+:root[data-style='darkroom-amber'] .pf-lightbox {
+  background: rgba(7, 4, 3, 0.97);
+}
+
+:root[data-style='darkroom-amber'] .pf-lightbox img {
+  border: 2px solid var(--color-line-strong);
+}
+
+:root[data-style='darkroom-amber'] .pf-lb-btn {
+  border-radius: 3px;
+  border-color: var(--color-line-strong);
+}
+
+:root[data-style='darkroom-amber'] .pf-lb-counter {
+  font-family: var(--font-mono);
+  color: var(--dr-amber);
+}
+
+/* ===== 19. 移动端适配 ===== */
+@media (max-width: 1024px) {
+  :root[data-style='darkroom-amber'] .pf-works {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  :root[data-style='darkroom-amber'] .pf-works {
+    grid-template-columns: 1fr;
+  }
+
+  :root[data-style='darkroom-amber'] #profile .mt-8.flex {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.55rem;
+  }
+
+  :root[data-style='darkroom-amber'] #profile .mt-8.flex > div {
+    min-width: 0;
+    padding: 0.7rem 0.65rem;
+  }
+
+  :root[data-style='darkroom-amber'] #profile .mt-8.flex .pf-serif {
+    font-size: 1.2rem;
+  }
+}

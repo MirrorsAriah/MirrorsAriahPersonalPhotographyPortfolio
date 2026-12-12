@@ -1,19 +1,22 @@
 ---
-import { getDefaultSiteAppearance, SITE_TEMPLATE_IDS } from '../config/templates';
+import { getDefaultSiteAppearance, SITE_TEMPLATES, SITE_TEMPLATE_IDS } from '../config/templates';
 
 const { defaultTemplate: defaultStyle, allowVisitorSwitch } = getDefaultSiteAppearance();
 const validStyleIds = [...SITE_TEMPLATE_IDS];
+const preferredThemes = Object.fromEntries(
+  SITE_TEMPLATES.filter((item) => item.preferredTheme !== 'auto').map((item) => [
+    item.id,
+    item.preferredTheme,
+  ]),
+);
 ---
 
-<script is:inline define:vars={{ defaultStyle, validStyleIds, allowVisitorSwitch }}>
+<script is:inline define:vars={{ defaultStyle, validStyleIds, allowVisitorSwitch, preferredThemes }}
+>
   // Runs before paint on initial load, and again on `astro:after-swap`
   // because the router resets `<html>` attributes during soft navigation.
   (() => {
     const applyAppearance = () => {
-      const storedTheme = localStorage.getItem('theme');
-      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-      document.documentElement.dataset.theme = storedTheme || (prefersDark ? 'dark' : 'light');
-
       let resolvedStyle = defaultStyle;
       try {
         const queryStyle = new URLSearchParams(window.location.search).get('style')?.trim();
@@ -35,6 +38,12 @@ const validStyleIds = [...SITE_TEMPLATE_IDS];
         resolvedStyle = defaultStyle;
       }
       document.documentElement.dataset.style = resolvedStyle;
+
+      const storedTheme = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const tplPreferred = preferredThemes[resolvedStyle];
+      document.documentElement.dataset.theme =
+        storedTheme || tplPreferred || (prefersDark ? 'dark' : 'light');
     };
     applyAppearance();
     document.addEventListener('astro:after-swap', applyAppearance);
