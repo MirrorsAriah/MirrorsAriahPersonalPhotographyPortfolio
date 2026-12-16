@@ -585,8 +585,8 @@ export function initAdminStudio(): void {
           if (cleanEx) meta.exif = cleanEx;
           return meta;
         });
-        const hasPerPhotoData = photoMetaList.some(
-          (m) => Boolean(m.caption || m.roll || m.location || m.date || m.exif),
+        const hasPerPhotoData = photoMetaList.some((m) =>
+          Boolean(m.caption || m.roll || m.location || m.date || m.exif),
         );
         worksToWrite = [
           {
@@ -860,10 +860,10 @@ export function initAdminStudio(): void {
           ${
             missingCore
               ? `<div class="adm-alert adm-alert--warn">
-                  检测到 Netlify 环境变量尚未配置完整：
+                  检测到 Cloudflare Pages 环境变量尚未配置完整：
                   ${!caps.sessionSecret ? '<code>SESSION_SECRET</code> ' : ''}
                   ${!caps.githubToken ? '<code>GITHUB_TOKEN</code>' : ''}
-                  ，请先在 Netlify 控制台 Site configuration → Environment variables 中设置后重新部署。
+                  ，请先在 Cloudflare 控制台 Pages 项目 Settings → Variables and Secrets 中设置后重新部署。
                 </div>`
               : ''
           }
@@ -911,7 +911,7 @@ export function initAdminStudio(): void {
         state.publishResult
           ? `<div class="adm-alert adm-alert--success" style="margin-bottom:1.25rem;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.75rem;">
               <div>
-                <strong>发布成功！</strong> 已将 ${state.publishResult.filesChanged} 项文件变更合并为 1 次提交推送至 <code>main</code>（Netlify 将在 1–2 分钟内自动构建上线）。
+                <strong>发布成功！</strong> 已将 ${state.publishResult.filesChanged} 项文件变更合并为 1 次提交推送至 <code>main</code>（Cloudflare Pages 将在 1–2 分钟内自动构建上线）。
               </div>
               <a href="${esc(state.publishResult.commitUrl)}" target="_blank" rel="noopener noreferrer" class="adm-btn adm-btn--sm">
                 查看 GitHub 提交 (${esc(state.publishResult.commitSha.slice(0, 7))}) ↗
@@ -1375,7 +1375,7 @@ export function initAdminStudio(): void {
       ${
         state.manageResult
           ? `<div class="adm-alert adm-alert--success" style="margin-top:1rem;display:flex;justify-content:space-between;align-items:center;gap:0.75rem;flex-wrap:wrap;">
-              <span>已提交更改并推送至 GitHub <code>main</code>，Netlify 正在自动更新站点。</span>
+              <span>已提交更改并推送至 GitHub <code>main</code>，Cloudflare Pages 正在自动更新站点。</span>
               <a href="${esc(state.manageResult.commitUrl)}" target="_blank" rel="noopener noreferrer" class="adm-btn adm-btn--sm">查看提交 ↗</a>
             </div>`
           : ''
@@ -1692,7 +1692,7 @@ export function initAdminStudio(): void {
           state.appearanceResult
             ? `
           <div class="adm-alert adm-alert--success">
-            全站默认模板配置已提交至 GitHub（<a href="${esc(state.appearanceResult.commitUrl)}" target="_blank" rel="noopener noreferrer" style="text-decoration:underline;">Commit ${esc(state.appearanceResult.commitSha.slice(0, 7))}</a>），Netlify 将在约 1 分钟内自动完成构建部署。
+            全站默认模板配置已提交至 GitHub（<a href="${esc(state.appearanceResult.commitUrl)}" target="_blank" rel="noopener noreferrer" style="text-decoration:underline;">Commit ${esc(state.appearanceResult.commitSha.slice(0, 7))}</a>），Cloudflare Pages 将在约 1 分钟内自动完成构建部署。
           </div>
         `
             : ''
@@ -1892,11 +1892,7 @@ export function initAdminStudio(): void {
           state.editModal.photoMeta[metaIdx] ||
           (state.editModal.photoMeta[metaIdx] = { src: state.editModal.images[metaIdx] });
         const pmField = target.dataset.modalMetaField as
-          | 'caption'
-          | 'roll'
-          | 'location'
-          | 'date'
-          | undefined;
+          'caption' | 'roll' | 'location' | 'date' | undefined;
         if (pmField) {
           metaItem[pmField] = target.value;
           return;
@@ -2343,8 +2339,8 @@ export function initAdminStudio(): void {
           if (ex) out.exif = ex;
           return out;
         });
-        const hasAnyMeta = cleanedMeta.some(
-          (m) => Boolean(m.caption || m.roll || m.location || m.date || m.exif),
+        const hasAnyMeta = cleanedMeta.some((m) =>
+          Boolean(m.caption || m.roll || m.location || m.date || m.exif),
         );
         work.data = {
           ...work.data,

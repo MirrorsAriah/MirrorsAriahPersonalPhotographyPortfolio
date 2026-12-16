@@ -1,0 +1,7 @@
+# Cloudflare Pages 静态资源响应头
+# 注意：Pages Functions（/api/*）的响应头由函数自身设置，此处规则不作用于函数响应。
+
+/admin/*
+  X-Robots-Tag: noindex, nofollow
+  X-Frame-Options: DENY
+  Referrer-Policy: same-origin

@@ -2,6 +2,9 @@
 dist/
 .output/
 
+# cloudflare wrangler local state
+.wrangler/
+
 # dependencies
 node_modules/
 
@@ -11,6 +14,8 @@ node_modules/
 # environment variables
 .env
 .env.production
+.dev.vars
+.dev.vars.*
 
 # macOS
 .DS_Store

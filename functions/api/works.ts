@@ -1,12 +1,8 @@
-import type { Config } from '@netlify/functions';
-import { authorizeApiRequest, jsonResponse } from './_lib/auth';
-import { listWorksFromRepo } from './_lib/github';
+import { authorizeApiRequest, jsonResponse } from '../_lib/auth';
+import { listWorksFromRepo } from '../_lib/github';
+import { toPagesFunction } from '../_lib/pages';
 
-export const config: Config = {
-  path: '/api/works',
-};
-
-export default async function handler(req: Request): Promise<Response> {
+async function handler(req: Request): Promise<Response> {
   if (req.method !== 'GET') {
     return jsonResponse({ error: 'Method Not Allowed' }, { status: 405 });
   }
@@ -23,3 +19,5 @@ export default async function handler(req: Request): Promise<Response> {
     return jsonResponse({ error: message }, { status: 500 });
   }
 }
+
+export const onRequest = toPagesFunction(handler);

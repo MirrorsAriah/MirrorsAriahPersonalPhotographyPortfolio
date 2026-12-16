@@ -136,7 +136,13 @@ export function parseWorkMarkdown(raw: string): ParsedWorkFile {
             currentMeta.exif = {};
           } else if (iv) {
             const val = unquoteScalar(iv);
-            if (ik === 'src' || ik === 'caption' || ik === 'roll' || ik === 'location' || ik === 'date') {
+            if (
+              ik === 'src' ||
+              ik === 'caption' ||
+              ik === 'roll' ||
+              ik === 'location' ||
+              ik === 'date'
+            ) {
               currentMeta[ik] = val;
             }
           }
@@ -323,7 +329,8 @@ export function serializeWorkMarkdown(input: { data: WorkData; body?: string }):
           m.roll?.trim() ||
           m.location?.trim() ||
           m.date?.trim() ||
-          (m.exif && Object.values(m.exif).some((v) => v !== undefined && String(v).trim() !== ''))),
+          (m.exif &&
+            Object.values(m.exif).some((v) => v !== undefined && String(v).trim() !== ''))),
     );
     if (validMeta.length > 0) {
       lines.push('photoMeta:');
@@ -352,7 +359,9 @@ export function serializeWorkMarkdown(input: { data: WorkData; body?: string }):
             ['shutter', m.exif.shutter],
             ['iso', m.exif.iso],
           ];
-          const nonEmptyEx = exEntries.filter(([, v]) => v !== undefined && String(v).trim() !== '');
+          const nonEmptyEx = exEntries.filter(
+            ([, v]) => v !== undefined && String(v).trim() !== '',
+          );
           if (nonEmptyEx.length > 0) {
             lines.push(`${opened ? '    ' : '  - '}exif:`);
             opened = true;

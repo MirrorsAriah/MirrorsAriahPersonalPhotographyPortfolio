@@ -31,7 +31,7 @@ npm run preview      # 本地预览构建产物（含站内搜索）
 
 ## 新版摄影工作台配置（`/admin/`）
 
-工作台由 Netlify Functions（`netlify/functions/`）驱动，需在 Netlify 后台 **Site configuration → Environment variables** 配置以下环境变量后重新部署即可启用：
+工作台由 Cloudflare Pages Functions（`functions/`）驱动，需在 Cloudflare 后台 **Pages 项目 → Settings → Variables and Secrets** 配置以下环境变量（敏感项选择 Secret 类型）后重新部署即可启用：
 
 | 变量名                       | 必填 | 说明                                                                                  |
 | :--------------------------- | :--: | :------------------------------------------------------------------------------------ |
@@ -49,13 +49,16 @@ npm run preview      # 本地预览构建产物（含站内搜索）
 若启用 GitHub 账号登录，请在 GitHub **Developer settings → OAuth Apps** 中新建应用，将 **Authorization callback URL** 设为：
 
 ```text
-https://mirrorsariah.netlify.app/api/oauth/github/callback
+https://dreamland-photography.pages.dev/api/oauth/github/callback
 ```
 
 ## 部署说明
 
-站点托管于 Netlify（<https://mirrorsariah.netlify.app/>）。推送到 GitHub `main` 分支后：
+站点托管于 Cloudflare Pages（<https://dreamland-photography.pages.dev/>）。推送到 GitHub `main` 分支后：
 
-- **Netlify** 会自动拉取仓库并执行构建（Node 版本由 `.nvmrc` 指定为 `22`），同时自动部署 `netlify/functions/` 后端接口；
+- **Cloudflare Pages** 会自动拉取仓库并执行构建（Node 版本由 `.nvmrc` 指定为 `22`），构建命令为 `npm run build`、输出目录为 `dist`，同时自动部署 `functions/` 下的 Pages Functions（`functions/api/**` 映射为 `/api/**` 接口）；
+- 在 Pages 项目 **Settings → Runtime（Functions）→ Compatibility flags** 中为 Production 与 Preview 添加 `nodejs_compat`，以启用 `node:crypto`、`Buffer` 与 `process.env` 支持；
+- `public/_routes.json` 将 Functions 的作用范围限定在 `/api/*`，其余静态资源请求不占用 Functions 调用额度；`public/_headers` 为 `/admin/*` 设置 `X-Robots-Tag: noindex` 等安全响应头；
 - **GitHub Actions CI**（`.github/workflows/ci.yml`）会同步运行格式校验、类型检查与静态构建；
-- **自定义域名**：若后续绑定自定义域名，可在构建环境变量中设置 `SITE_URL`（优先级高于 Netlify 自动注入的 `URL`），或直接修改 `astro.config.mjs` 中的 `site`，保持 `base: '/'` 即可。
+- **本地验证 Functions**：先执行 `npm run build`，再运行 `npx wrangler pages dev dist --compatibility-flags=nodejs_compat`；本地环境变量可写入项目根目录的 `.dev.vars`（格式同 `.env`，已被 `.gitignore` 忽略）；
+- **自定义域名**：绑定自定义域名后，在 Pages 项目环境变量中设置 `SITE_URL`（如 `https://photos.example.com`，优先级高于 `astro.config.mjs` 中的默认地址）并同步更新 GitHub OAuth 回调地址，保持 `base: '/'` 即可。

@@ -1,4 +1,3 @@
-import type { Config } from '@netlify/functions';
 import {
   clearOAuthStateCookie,
   createSessionCookie,
@@ -6,11 +5,8 @@ import {
   getRequestOrigin,
   getSessionSecret,
   verifyOAuthStateCookie,
-} from './_lib/auth';
-
-export const config: Config = {
-  path: '/api/oauth/github/callback',
-};
+} from '../../../_lib/auth';
+import { toPagesFunction } from '../../../_lib/pages';
 
 function redirectWithError(origin: string, message: string, clearStateCookie: string): Response {
   const url = new URL('/admin/', origin);
@@ -22,7 +18,7 @@ function redirectWithError(origin: string, message: string, clearStateCookie: st
   return new Response(null, { status: 302, headers });
 }
 
-export default async function handler(req: Request): Promise<Response> {
+async function handler(req: Request): Promise<Response> {
   if (req.method !== 'GET') {
     return new Response('Method Not Allowed', { status: 405 });
   }
@@ -110,3 +106,5 @@ export default async function handler(req: Request): Promise<Response> {
 
   return new Response(null, { status: 302, headers });
 }
+
+export const onRequest = toPagesFunction(handler);

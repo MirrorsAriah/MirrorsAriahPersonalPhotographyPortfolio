@@ -1,22 +1,18 @@
-import type { Config } from '@netlify/functions';
-import { authorizeApiRequest, jsonResponse } from './_lib/auth';
+import { authorizeApiRequest, jsonResponse } from '../_lib/auth';
 import {
   serializeWorkMarkdown,
   type WorkData,
   type WorkExif,
   type WorkPhotoMeta,
-} from './_lib/frontmatter';
-import { commitAtomicChanges } from './_lib/github';
+} from '../_lib/frontmatter';
+import { commitAtomicChanges } from '../_lib/github';
+import { toPagesFunction } from '../_lib/pages';
 import {
   assertValidImagePath,
   assertValidWorkPath,
   fromRelativeAssetPath,
   slugifyWorkFilename,
-} from './_lib/validate';
-
-export const config: Config = {
-  path: '/api/publish',
-};
+} from '../_lib/validate';
 
 interface BlobInput {
   path: string;
@@ -91,7 +87,7 @@ interface PublishBody {
   deleteImagePaths?: string[];
 }
 
-export default async function handler(req: Request): Promise<Response> {
+async function handler(req: Request): Promise<Response> {
   if (req.method !== 'POST') {
     return jsonResponse({ error: 'Method Not Allowed' }, { status: 405 });
   }
@@ -239,3 +235,5 @@ export default async function handler(req: Request): Promise<Response> {
     return jsonResponse({ error: message }, { status: 400 });
   }
 }
+
+export const onRequest = toPagesFunction(handler);

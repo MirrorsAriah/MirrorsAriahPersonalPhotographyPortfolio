@@ -9,11 +9,10 @@ import tailwindcss from '@tailwindcss/vite';
 
 // https://astro.build/config
 export default defineConfig({
-  // Change to your deployed URL. Used for sitemap, canonical, and RSS links.
-  // For a GitHub Pages project site, `site` is the user/org domain and `base`
-  // is the repository name. Drop `base` (or set it to '/') for a custom domain
-  // or a `<user>.github.io` root site.
-  site: process.env.SITE_URL || process.env.URL || 'https://mirrorsariah.netlify.app',
+  // 站点线上地址。用于 sitemap、canonical 与 RSS 链接。
+  // 默认值为 Cloudflare Pages 项目地址；绑定自定义域名时，在 Pages 项目环境变量中
+  // 设置 SITE_URL 即可覆盖（优先级最高），保持 `base: '/'` 即可。
+  site: process.env.SITE_URL || 'https://dreamland-photography.pages.dev',
 
   base: '/',
   integrations: [mdx(), sitemap({ filter: (page) => !page.includes('/admin/') })],

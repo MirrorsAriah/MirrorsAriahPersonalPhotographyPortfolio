@@ -1,4 +1,3 @@
-import type { Config } from '@netlify/functions';
 import {
   clearRateLimit,
   clearSessionCookie,
@@ -13,13 +12,10 @@ import {
   sleep,
   verifyOrigin,
   verifySession,
-} from './_lib/auth';
+} from '../_lib/auth';
+import { toPagesFunction } from '../_lib/pages';
 
-export const config: Config = {
-  path: '/api/auth',
-};
-
-export default async function handler(req: Request): Promise<Response> {
+async function handler(req: Request): Promise<Response> {
   if (req.method === 'GET') {
     const session = verifySession(req);
     return jsonResponse({
@@ -96,3 +92,5 @@ export default async function handler(req: Request): Promise<Response> {
 
   return jsonResponse({ error: 'Method Not Allowed' }, { status: 405 });
 }
+
+export const onRequest = toPagesFunction(handler);

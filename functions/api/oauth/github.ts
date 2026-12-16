@@ -1,10 +1,6 @@
 import crypto from 'node:crypto';
-import type { Config } from '@netlify/functions';
-import { createOAuthStateCookie, getRequestOrigin, getSessionSecret } from './_lib/auth';
-
-export const config: Config = {
-  path: '/api/oauth/github',
-};
+import { createOAuthStateCookie, getRequestOrigin, getSessionSecret } from '../../_lib/auth';
+import { toPagesFunction } from '../../_lib/pages';
 
 function redirectWithError(origin: string, message: string): Response {
   const url = new URL('/admin/', origin);
@@ -12,7 +8,7 @@ function redirectWithError(origin: string, message: string): Response {
   return Response.redirect(url.toString(), 302);
 }
 
-export default async function handler(req: Request): Promise<Response> {
+async function handler(req: Request): Promise<Response> {
   if (req.method !== 'GET') {
     return new Response('Method Not Allowed', { status: 405 });
   }
@@ -47,3 +43,5 @@ export default async function handler(req: Request): Promise<Response> {
     },
   });
 }
+
+export const onRequest = toPagesFunction(handler);

@@ -1,18 +1,14 @@
-import type { Config } from '@netlify/functions';
-import { authorizeApiRequest, jsonResponse } from './_lib/auth';
-import { createGitBlob } from './_lib/github';
+import { authorizeApiRequest, jsonResponse } from '../_lib/auth';
+import { createGitBlob } from '../_lib/github';
+import { toPagesFunction } from '../_lib/pages';
 import {
   assertValidImagePath,
   decodeAndValidateImageBase64,
   sanitizeUploadFilename,
   toRelativeAssetPath,
-} from './_lib/validate';
+} from '../_lib/validate';
 
-export const config: Config = {
-  path: '/api/upload-blob',
-};
-
-export default async function handler(req: Request): Promise<Response> {
+async function handler(req: Request): Promise<Response> {
   if (req.method !== 'POST') {
     return jsonResponse({ error: 'Method Not Allowed' }, { status: 405 });
   }
@@ -48,3 +44,5 @@ export default async function handler(req: Request): Promise<Response> {
     return jsonResponse({ error: message }, { status: 400 });
   }
 }
+
+export const onRequest = toPagesFunction(handler);

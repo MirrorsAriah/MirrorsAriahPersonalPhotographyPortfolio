@@ -1,4 +1,3 @@
-import type { Config } from '@netlify/functions';
 import {
   SITE_TEMPLATES,
   getDefaultSiteAppearance,
@@ -7,16 +6,13 @@ import {
   normalizeAppearanceConfig,
   type SiteAppearanceConfig,
 } from '../../src/config/templates';
-import { authorizeApiRequest, jsonResponse } from './_lib/auth';
-import { commitAtomicChanges, fetchRepoTextFile } from './_lib/github';
+import { authorizeApiRequest, jsonResponse } from '../_lib/auth';
+import { commitAtomicChanges, fetchRepoTextFile } from '../_lib/github';
+import { toPagesFunction } from '../_lib/pages';
 
 const APPEARANCE_FILE_PATH = 'src/config/site-appearance.json';
 
-export const config: Config = {
-  path: '/api/appearance',
-};
-
-export default async function handler(req: Request): Promise<Response> {
+async function handler(req: Request): Promise<Response> {
   if (req.method === 'GET') {
     const auth = authorizeApiRequest(req);
     if (!auth.ok) {
@@ -87,3 +83,5 @@ export default async function handler(req: Request): Promise<Response> {
 
   return jsonResponse({ error: 'Method Not Allowed' }, { status: 405 });
 }
+
+export const onRequest = toPagesFunction(handler);

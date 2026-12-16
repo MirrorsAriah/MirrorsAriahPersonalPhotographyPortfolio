@@ -1,13 +1,9 @@
-import type { Config } from '@netlify/functions';
-import { authorizeApiRequest, jsonResponse } from './_lib/auth';
-import { fetchRepoFileBytes } from './_lib/github';
-import { assertValidImagePath } from './_lib/validate';
+import { authorizeApiRequest, jsonResponse } from '../_lib/auth';
+import { fetchRepoFileBytes } from '../_lib/github';
+import { toPagesFunction } from '../_lib/pages';
+import { assertValidImagePath } from '../_lib/validate';
 
-export const config: Config = {
-  path: '/api/media',
-};
-
-export default async function handler(req: Request): Promise<Response> {
+async function handler(req: Request): Promise<Response> {
   if (req.method !== 'GET') {
     return jsonResponse({ error: 'Method Not Allowed' }, { status: 405 });
   }
@@ -32,3 +28,5 @@ export default async function handler(req: Request): Promise<Response> {
     return jsonResponse({ error: message }, { status: 400 });
   }
 }
+
+export const onRequest = toPagesFunction(handler);

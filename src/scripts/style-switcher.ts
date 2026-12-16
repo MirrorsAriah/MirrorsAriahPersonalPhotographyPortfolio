@@ -401,7 +401,7 @@ export function initStyleSwitcher(): void {
       }
 
       if (res.status === 404 || res.status === 405 || res.status === 501 || !isJson) {
-        // Local preview / static dev environment without Netlify Functions
+        // Local preview / static dev environment without serverless functions
         showAuthDrawer(null);
         commitLocalDefault(nextDefault, 'local', animate);
         const message = `✓ 已将「${meta.name}」设为当前浏览器默认（线上站点登录后可同步全站）`;
