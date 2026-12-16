@@ -713,7 +713,9 @@
 :root[data-style='darkroom-amber'] .work-strip-item.is-active {
   border-color: var(--color-accent);
   color: var(--dr-rebate-fg);
-  box-shadow: 0 0 0 1px var(--color-accent), 0 0 16px -6px var(--dr-glow);
+  box-shadow:
+    0 0 0 1px var(--color-accent),
+    0 0 16px -6px var(--dr-glow);
 }
 
 :root[data-style='darkroom-amber'] .work-exif-head {
@@ -778,7 +780,9 @@
 :root[data-style='darkroom-amber'] .work-frame-card:hover,
 :root[data-style='darkroom-amber'] .work-frame-card.is-active {
   border-color: var(--color-accent);
-  box-shadow: 0 0 0 1px var(--color-accent), 0 14px 32px -16px var(--dr-glow);
+  box-shadow:
+    0 0 0 1px var(--color-accent),
+    0 14px 32px -16px var(--dr-glow);
 }
 
 :root[data-style='darkroom-amber'] .work-gallery-item {

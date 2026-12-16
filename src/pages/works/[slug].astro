@@ -186,15 +186,23 @@ const resolvedImages = await Promise.all(
       stageWidth: Number(stageImg.attributes.width) || frame.image.width,
       stageHeight: Number(stageImg.attributes.height) || frame.image.height,
       thumbSrc: stripImg.src,
-      caption: frame.caption || `${workData.title}${frame.isCover && isMulti ? ' · 封面' : isMulti ? ` · 第 ${String(frame.index + 1).padStart(2, '0')} 帧` : ''}`,
-      shortCaption: frame.caption || (frame.isCover && isMulti ? '封面主帧' : `第 ${String(frame.index + 1).padStart(2, '0')} 帧`),
+      caption:
+        frame.caption ||
+        `${workData.title}${frame.isCover && isMulti ? ' · 封面' : isMulti ? ` · 第 ${String(frame.index + 1).padStart(2, '0')} 帧` : ''}`,
+      shortCaption:
+        frame.caption ||
+        (frame.isCover && isMulti
+          ? '封面主帧'
+          : `第 ${String(frame.index + 1).padStart(2, '0')} 帧`),
       roll: frame.roll || '',
       rollKey: frame.rollKey,
       rollLabel: frame.rollLabel,
       showRollPill: Boolean(frame.roll || model.isMultiRoll),
       exifItems: frame.exifItems,
       compactSpecs: frame.compactSpecs,
-      alt: frame.caption ? `${workData.title} — ${frame.caption}` : `${workData.title}${isMulti ? ` - 图 ${frame.index + 1}` : ''}`,
+      alt: frame.caption
+        ? `${workData.title} — ${frame.caption}`
+        : `${workData.title}${isMulti ? ` - 图 ${frame.index + 1}` : ''}`,
     };
   }),
 );
@@ -235,9 +243,7 @@ const clientFramesPayload = JSON.stringify(
         {isMulti && <span>组图 · {totalPhotos} 张</span>}
         {
           model.isMultiRoll && (
-            <span class="work-multi-roll-tag">
-              跨 {model.seriesSummary.rollCount} 卷底片
-            </span>
+            <span class="work-multi-roll-tag">跨 {model.seriesSummary.rollCount} 卷底片</span>
           )
         }
       </div>
@@ -321,9 +327,7 @@ const clientFramesPayload = JSON.stringify(
                     aria-label={`切换到第 ${frame.index + 1} 帧：${frame.shortCaption}`}
                   >
                     <img src={frame.thumbSrc} alt="" loading="lazy" decoding="async" />
-                    <span class="work-strip-idx">
-                      {String(frame.index + 1).padStart(2, '0')}
-                    </span>
+                    <span class="work-strip-idx">{String(frame.index + 1).padStart(2, '0')}</span>
                     {model.isMultiRoll && frame.rollLabel && (
                       <span class="work-strip-roll">{frame.rollLabel}</span>
                     )}
@@ -465,7 +469,9 @@ const clientFramesPayload = JSON.stringify(
                   return exp ? { label: '曝光', value: exp } : null;
                 })(),
                 frame.location ? { label: '地点', value: frame.location } : null,
-                frame.date ? { label: '日期', value: formatShortDate(frame.date) || frame.date } : null,
+                frame.date
+                  ? { label: '日期', value: formatShortDate(frame.date) || frame.date }
+                  : null,
               ].filter((x): x is { label: string; value: string } => x !== null);
 
               return (
@@ -496,9 +502,7 @@ const clientFramesPayload = JSON.stringify(
                     <div class="work-frame-meta-top">
                       <div class="work-frame-title-group">
                         <span class="work-frame-title">{info.shortCaption}</span>
-                        {info.showRollPill && (
-                          <span class="work-frame-roll">{info.rollLabel}</span>
-                        )}
+                        {info.showRollPill && <span class="work-frame-roll">{info.rollLabel}</span>}
                       </div>
                       <button
                         type="button"
@@ -701,7 +705,9 @@ const clientFramesPayload = JSON.stringify(
       const exifCaption = document.getElementById('work-exif-caption');
       const exifRoll = document.getElementById('work-exif-roll');
       const exifBar = document.getElementById('work-exif-bar');
-      const stripBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-work-select]'));
+      const stripBtns = Array.from(
+        document.querySelectorAll<HTMLButtonElement>('[data-work-select]'),
+      );
       const frameCards = Array.from(document.querySelectorAll<HTMLElement>('.work-frame-card'));
       const filterBtns = Array.from(
         document.querySelectorAll<HTMLButtonElement>('[data-roll-filter]'),
@@ -821,18 +827,16 @@ const clientFramesPayload = JSON.stringify(
         );
       }
 
-      document
-        .querySelectorAll<HTMLElement>('[data-work-stage-step]')
-        .forEach((btn) =>
-          btn.addEventListener(
-            'click',
-            () => {
-              const delta = Number(btn.dataset.workStageStep || 0);
-              selectFrame(activeIdx + delta, { scrollStrip: true });
-            },
-            { signal },
-          ),
-        );
+      document.querySelectorAll<HTMLElement>('[data-work-stage-step]').forEach((btn) =>
+        btn.addEventListener(
+          'click',
+          () => {
+            const delta = Number(btn.dataset.workStageStep || 0);
+            selectFrame(activeIdx + delta, { scrollStrip: true });
+          },
+          { signal },
+        ),
+      );
 
       document.querySelectorAll<HTMLElement>('[data-work-open-lb]').forEach((el) => {
         el.addEventListener(
@@ -870,7 +874,9 @@ const clientFramesPayload = JSON.stringify(
             }
             if (galleryCount) {
               galleryCount.textContent =
-                filterKey === 'all' ? `共 ${frames.length} 帧` : `显示 ${shown} / ${frames.length} 帧`;
+                filterKey === 'all'
+                  ? `共 ${frames.length} 帧`
+                  : `显示 ${shown} / ${frames.length} 帧`;
             }
             if (!activeVisible && firstVisible >= 0) {
               selectFrame(firstVisible, { scrollStrip: true });
@@ -880,7 +886,9 @@ const clientFramesPayload = JSON.stringify(
         );
       }
 
-      document.getElementById('work-lb-close')?.addEventListener('click', closeLightbox, { signal });
+      document
+        .getElementById('work-lb-close')
+        ?.addEventListener('click', closeLightbox, { signal });
       document
         .getElementById('work-lb-prev')
         ?.addEventListener('click', () => navLightbox(-1), { signal });
