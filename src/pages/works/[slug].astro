@@ -476,7 +476,7 @@ const clientFramesPayload = JSON.stringify(
 
               return (
                 <article
-                  class={`work-frame-card${idx === 0 ? ' is-active' : ''}`}
+                  class="work-frame-card"
                   data-frame-index={idx}
                   data-roll-group={frame.rollKey}
                 >
@@ -610,7 +610,9 @@ const clientFramesPayload = JSON.stringify(
           </>
         )}
         <div class="pf-lightbox-content">
-          <img id="work-lb-img" src="" alt="" />
+          <div class="pf-lb-stage">
+            <img id="work-lb-img" src="" alt="" />
+          </div>
           <div class="pf-lightbox-meta">
             <div class="pf-lb-head">
               <div class="pf-serif text-xl md:text-2xl" id="work-lb-caption" />
@@ -770,9 +772,6 @@ const clientFramesPayload = JSON.stringify(
               btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
             }
           }
-        }
-        for (const card of frameCards) {
-          card.classList.toggle('is-active', Number(card.dataset.frameIndex) === next);
         }
       };
 

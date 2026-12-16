@@ -777,8 +777,7 @@
   border: 1px solid var(--color-line-strong);
 }
 
-:root[data-style='darkroom-amber'] .work-frame-card:hover,
-:root[data-style='darkroom-amber'] .work-frame-card.is-active {
+:root[data-style='darkroom-amber'] .work-frame-card:hover {
   border-color: var(--color-accent);
   box-shadow:
     0 0 0 1px var(--color-accent),

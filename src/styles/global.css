@@ -1558,11 +1558,6 @@
   display: none;
 }
 
-.work-frame-card.is-active {
-  border-color: var(--color-accent);
-  box-shadow: 0 0 0 1px var(--color-accent);
-}
-
 .work-gallery-item {
   position: relative;
   display: block;
@@ -1663,8 +1658,7 @@
     background-color 180ms ease;
 }
 
-.work-frame-sync:hover,
-.work-frame-card.is-active .work-frame-sync {
+.work-frame-sync:hover {
   border-color: var(--color-accent);
   color: var(--color-accent);
   background: var(--color-accent-soft);

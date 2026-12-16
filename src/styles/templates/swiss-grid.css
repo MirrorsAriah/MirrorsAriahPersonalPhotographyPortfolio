@@ -1215,11 +1215,6 @@
   background: var(--color-bg);
 }
 
-:root[data-style='swiss-grid'] .work-frame-card.is-active {
-  outline: 2px solid var(--sg-signal);
-  outline-offset: -2px;
-}
-
 :root[data-style='swiss-grid'] .work-gallery-item {
   border: 0;
   border-bottom: var(--sg-rule);

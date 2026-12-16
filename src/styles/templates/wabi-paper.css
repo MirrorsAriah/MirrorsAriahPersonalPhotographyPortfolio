@@ -755,13 +755,6 @@
   box-shadow: var(--wp-mat-shadow);
 }
 
-:root[data-style='wabi-paper'] .work-frame-card.is-active {
-  border-color: var(--color-accent);
-  box-shadow:
-    0 0 0 1px var(--color-accent),
-    var(--wp-mat-shadow);
-}
-
 :root[data-style='wabi-paper'] .work-gallery-item {
   padding: 0;
   border-radius: 0;

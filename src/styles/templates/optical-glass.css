@@ -754,13 +754,6 @@
   box-shadow: var(--og-shadow);
 }
 
-:root[data-style='optical-glass'] .work-frame-card.is-active {
-  border-color: var(--color-accent);
-  box-shadow:
-    0 0 0 1px var(--color-accent),
-    var(--og-shadow-hover);
-}
-
 :root[data-style='optical-glass'] .work-gallery-item {
   padding: 0;
   border-radius: 17px;
