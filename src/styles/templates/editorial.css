@@ -10,3 +10,18 @@
   --tpl-card-radius: 0px;
   --tpl-header-blur: 14px;
 }
+
+:root[data-style='editorial'] .work-frame-card {
+  border-radius: 4px;
+  background: var(--color-surface);
+}
+
+:root[data-style='editorial'] .work-gallery-title-wrap h2 {
+  font-family: var(--font-display);
+  font-weight: 500;
+}
+
+:root[data-style='editorial'] .work-exif-caption {
+  font-family: var(--font-display);
+  font-weight: 500;
+}

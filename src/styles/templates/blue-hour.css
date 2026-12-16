@@ -784,6 +784,59 @@
     background: var(--color-surface);
   }
 
+  .article-head[data-multi-photo='true'] .article-image-trigger .article-image {
+    max-height: 64svh;
+  }
+
+  .work-stage {
+    gap: 0.65rem;
+  }
+
+  .work-stage-nav {
+    border-radius: 2px;
+    backdrop-filter: none;
+    background: color-mix(in srgb, var(--bh-night) 78%, transparent);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+  }
+
+  .work-stage-badge {
+    border-radius: 2px;
+    backdrop-filter: none;
+  }
+
+  .work-strip-item {
+    border-radius: 2px;
+    background: var(--color-surface);
+  }
+
+  .work-strip-item img,
+  .work-strip-idx {
+    border-radius: 0;
+  }
+
+  .work-exif-panel {
+    margin-top: 1.25rem;
+  }
+
+  .work-exif-head {
+    padding: 0.65rem 0.9rem;
+    border-radius: 2px;
+    background: var(--color-surface);
+  }
+
+  .work-exif-frame-idx,
+  .work-roll-pill,
+  .work-multi-roll-tag,
+  .work-series-rolls,
+  .work-series-roll-btn,
+  .work-roll-filter,
+  .work-frame-card,
+  .work-frame-roll,
+  .work-frame-sync,
+  .work-frame-num {
+    border-radius: 2px;
+  }
+
   .work-exif-bar {
     padding: 1.25rem 0;
     border: 0;
@@ -793,7 +846,8 @@
     overflow-wrap: anywhere;
   }
 
-  .work-exif-item dt {
+  .work-exif-item dt,
+  .work-frame-spec dt {
     color: var(--color-accent);
   }
 
@@ -842,7 +896,7 @@
   }
 
   .pf-lb-btn {
-    z-index: 1;
+    z-index: 20;
     backdrop-filter: none;
   }
 
@@ -1024,11 +1078,12 @@
       }
     }
 
+    .article-head:has(.work-stage),
     .article-head:has(.article-image-trigger) {
       display: grid;
-      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr);
       grid-template-rows: 1fr repeat(5, auto) 1fr;
-      column-gap: clamp(2rem, 4vw, 5rem);
+      column-gap: clamp(2rem, 4vw, 4.5rem);
       padding-block: 3rem;
 
       > * {
@@ -1053,11 +1108,18 @@
         margin-bottom: 0;
       }
 
+      .work-exif-panel,
       .work-exif-bar {
         grid-row: 6;
       }
 
-      .article-image-trigger {
+      .work-stage {
+        grid-area: 1 / 1 / -1 / 2;
+        margin-top: 0;
+        align-self: start;
+      }
+
+      > .article-image-trigger {
         grid-area: 1 / 1 / -1 / 2;
         margin-top: 0;
         background: var(--color-surface);
@@ -1245,6 +1307,14 @@
 
     .article-image-trigger {
       margin-top: 1.5rem;
+    }
+
+    .work-stage {
+      margin-top: 1.5rem;
+    }
+
+    .work-stage .article-image-trigger {
+      margin-top: 0;
     }
 
     .pf-lightbox img {

@@ -42,6 +42,15 @@ interface WorkExif {
   iso?: string | number;
 }
 
+interface WorkPhotoMeta {
+  src?: string;
+  caption?: string;
+  roll?: string;
+  location?: string;
+  date?: string;
+  exif?: WorkExif;
+}
+
 interface WorkData {
   title: string;
   description: string;
@@ -50,6 +59,7 @@ interface WorkData {
   tech: string[];
   location?: string;
   exif?: WorkExif;
+  photoMeta?: WorkPhotoMeta[];
   order?: number;
   publishDate: string;
   link?: string;
@@ -81,6 +91,7 @@ interface UploadDraftItem {
   selected: boolean;
   title: string;
   description: string;
+  roll: string;
   location: string;
   tech: string[];
   publishDate: string;
@@ -123,6 +134,7 @@ interface EditModalState {
   body: string;
   exif: WorkExif;
   images: string[]; // relative paths (../../assets/uploads/...)
+  photoMeta: WorkPhotoMeta[]; // aligned 1:1 with images
   newUploads: PendingUploadForEdit[];
   saving: boolean;
 }
@@ -336,6 +348,7 @@ export function initAdminStudio(): void {
       selected: true,
       title: titleFromFilename(file.name),
       description: '',
+      roll: '',
       location: '',
       tech: [],
       publishDate: toLocalDateTimeInput(new Date()),
@@ -556,6 +569,25 @@ export function initAdminStudio(): void {
           ? Number(state.seriesMeta.order.trim())
           : undefined;
         const [cover, ...rest] = readyItems;
+        const photoMetaList: WorkPhotoMeta[] = readyItems.map((item) => {
+          const meta: WorkPhotoMeta = {
+            src: item.uploadedBlob!.relativePath,
+          };
+          if (item.description.trim()) meta.caption = item.description.trim();
+          if (item.roll.trim()) meta.roll = item.roll.trim();
+          if (item.location.trim()) meta.location = item.location.trim();
+          const itemDate =
+            item.exif.shootDate || item.publishDate !== state.seriesMeta.publishDate
+              ? localDateTimeToIso(item.publishDate)
+              : '';
+          if (itemDate) meta.date = itemDate;
+          const cleanEx = buildExifForPublish(item.exif);
+          if (cleanEx) meta.exif = cleanEx;
+          return meta;
+        });
+        const hasPerPhotoData = photoMetaList.some(
+          (m) => Boolean(m.caption || m.roll || m.location || m.date || m.exif),
+        );
         worksToWrite = [
           {
             slug: `series-${Date.now()}`,
@@ -567,6 +599,7 @@ export function initAdminStudio(): void {
               tech: [...state.seriesMeta.tech],
               location: state.seriesMeta.location.trim() || undefined,
               exif: buildExifForPublish(state.seriesMeta.exif),
+              photoMeta: hasPerPhotoData ? photoMetaList : undefined,
               order: orderNum !== undefined && Number.isFinite(orderNum) ? orderNum : undefined,
               publishDate: localDateTimeToIso(state.seriesMeta.publishDate),
             },
@@ -1240,21 +1273,67 @@ export function initAdminStudio(): void {
                         ${isCover ? '封面' : `#${idx + 1}`}
                       </span>
                     </div>
-                    <div class="adm-series-actions">
-                      <div style="display:flex;gap:0.25rem;">
-                        <button type="button" class="adm-btn adm-btn--sm" data-action="series-move" data-id="${esc(item.id)}" data-dir="-1" ${idx === 0 ? 'disabled' : ''} title="前移">←</button>
-                        <button type="button" class="adm-btn adm-btn--sm" data-action="series-move" data-id="${esc(item.id)}" data-dir="1" ${idx === state.items.length - 1 ? 'disabled' : ''} title="后移">→</button>
+                      <div class="adm-series-actions">
+                        <div style="display:flex;gap:0.25rem;">
+                          <button type="button" class="adm-btn adm-btn--sm" data-action="series-move" data-id="${esc(item.id)}" data-dir="-1" ${idx === 0 ? 'disabled' : ''} title="前移">←</button>
+                          <button type="button" class="adm-btn adm-btn--sm" data-action="series-move" data-id="${esc(item.id)}" data-dir="1" ${idx === state.items.length - 1 ? 'disabled' : ''} title="后移">→</button>
+                        </div>
+                        <div style="display:flex;gap:0.25rem;">
+                          ${
+                            !isCover
+                              ? `<button type="button" class="adm-btn adm-btn--sm" data-action="series-set-cover" data-id="${esc(item.id)}">设为封面</button>`
+                              : ''
+                          }
+                          <button type="button" class="adm-btn adm-btn--sm adm-btn--danger" data-action="remove-item" data-id="${esc(item.id)}">×</button>
+                        </div>
                       </div>
-                      <div style="display:flex;gap:0.25rem;">
-                        ${
-                          !isCover
-                            ? `<button type="button" class="adm-btn adm-btn--sm" data-action="series-set-cover" data-id="${esc(item.id)}">设为封面</button>`
-                            : ''
-                        }
-                        <button type="button" class="adm-btn adm-btn--sm adm-btn--danger" data-action="remove-item" data-id="${esc(item.id)}">×</button>
-                      </div>
+                      <details class="adm-details adm-photo-meta-details">
+                        <summary>${esc([item.roll || item.exif.filmStock, item.exif.camera].filter(Boolean).join(' · ') || '单张参数 / 来源底片')}</summary>
+                        <div class="adm-details-body">
+                          <div class="adm-field">
+                            <label>单张注脚</label>
+                            <input type="text" class="adm-input" placeholder="例如：海口黄昏 01" value="${esc(item.description)}" data-item-field="description" data-id="${esc(item.id)}" />
+                          </div>
+                          <div class="adm-field">
+                            <label>来源底片 / 卷名</label>
+                            <input type="text" class="adm-input" placeholder="例如：#038 Lucky SHD 400" value="${esc(item.roll)}" data-item-field="roll" data-id="${esc(item.id)}" />
+                          </div>
+                          <div class="adm-row-2">
+                            <div class="adm-field">
+                              <label>机身</label>
+                              <input type="text" class="adm-input" value="${esc(item.exif.camera || '')}" data-item-exif="camera" data-id="${esc(item.id)}" />
+                            </div>
+                            <div class="adm-field">
+                              <label>胶卷</label>
+                              <input type="text" class="adm-input" value="${esc(item.exif.filmStock || '')}" data-item-exif="filmStock" data-id="${esc(item.id)}" />
+                            </div>
+                          </div>
+                          <div class="adm-row-2">
+                            <div class="adm-field">
+                              <label>镜头</label>
+                              <input type="text" class="adm-input" value="${esc(item.exif.lens || '')}" data-item-exif="lens" data-id="${esc(item.id)}" />
+                            </div>
+                            <div class="adm-field">
+                              <label>画幅</label>
+                              <input type="text" class="adm-input" value="${esc(item.exif.format || '')}" data-item-exif="format" data-id="${esc(item.id)}" />
+                            </div>
+                          </div>
+                          <div class="adm-row-2">
+                            <div class="adm-field">
+                              <label>光圈 / 快门</label>
+                              <div style="display:flex;gap:0.25rem;">
+                                <input type="text" class="adm-input" placeholder="f/2.8" value="${esc(item.exif.aperture || '')}" data-item-exif="aperture" data-id="${esc(item.id)}" />
+                                <input type="text" class="adm-input" placeholder="1/250s" value="${esc(item.exif.shutter || '')}" data-item-exif="shutter" data-id="${esc(item.id)}" />
+                              </div>
+                            </div>
+                            <div class="adm-field">
+                              <label>地点</label>
+                              <input type="text" class="adm-input" value="${esc(item.location)}" data-item-field="location" data-id="${esc(item.id)}" />
+                            </div>
+                          </div>
+                        </div>
+                      </details>
                     </div>
-                  </div>
                 `;
               })
               .join('')}
@@ -1475,6 +1554,58 @@ export function initAdminStudio(): void {
                         </div>
                         <button type="button" class="adm-btn adm-btn--sm adm-btn--danger" data-action="modal-img-remove" data-idx="${idx}">×</button>
                       </div>
+                      ${(() => {
+                        const pm = modal.photoMeta[idx] || {};
+                        const mex = pm.exif || {};
+                        const badgeText =
+                          [pm.roll || mex.filmStock, mex.camera].filter(Boolean).join(' · ') ||
+                          '单张参数';
+                        return `
+                          <details class="adm-details adm-photo-meta-details">
+                            <summary>${esc(badgeText)}</summary>
+                            <div class="adm-details-body">
+                              <div class="adm-field">
+                                <label>单张注脚</label>
+                                <input type="text" class="adm-input" value="${esc(pm.caption || '')}" data-modal-meta-field="caption" data-idx="${idx}" />
+                              </div>
+                              <div class="adm-field">
+                                <label>来源底片</label>
+                                <input type="text" class="adm-input" value="${esc(pm.roll || '')}" data-modal-meta-field="roll" data-idx="${idx}" />
+                              </div>
+                              <div class="adm-row-2">
+                                <div class="adm-field">
+                                  <label>机身</label>
+                                  <input type="text" class="adm-input" value="${esc(mex.camera || '')}" data-modal-meta-exif="camera" data-idx="${idx}" />
+                                </div>
+                                <div class="adm-field">
+                                  <label>胶卷</label>
+                                  <input type="text" class="adm-input" value="${esc(mex.filmStock || '')}" data-modal-meta-exif="filmStock" data-idx="${idx}" />
+                                </div>
+                              </div>
+                              <div class="adm-row-2">
+                                <div class="adm-field">
+                                  <label>镜头</label>
+                                  <input type="text" class="adm-input" value="${esc(mex.lens || '')}" data-modal-meta-exif="lens" data-idx="${idx}" />
+                                </div>
+                                <div class="adm-field">
+                                  <label>画幅</label>
+                                  <input type="text" class="adm-input" value="${esc(mex.format || '')}" data-modal-meta-exif="format" data-idx="${idx}" />
+                                </div>
+                              </div>
+                              <div class="adm-row-2">
+                                <div class="adm-field">
+                                  <label>地点</label>
+                                  <input type="text" class="adm-input" value="${esc(pm.location || '')}" data-modal-meta-field="location" data-idx="${idx}" />
+                                </div>
+                                <div class="adm-field">
+                                  <label>拍摄日期</label>
+                                  <input type="text" class="adm-input" placeholder="YYYY-MM-DD" value="${esc(pm.date || '')}" data-modal-meta-field="date" data-idx="${idx}" />
+                                </div>
+                              </div>
+                            </div>
+                          </details>
+                        `;
+                      })()}
                     </div>
                   `;
                 })
@@ -1712,7 +1843,14 @@ export function initAdminStudio(): void {
       const item = state.items.find((i) => i.id === itemId);
       if (!item) return;
       const field = target.dataset.itemField as
-        'title' | 'description' | 'location' | 'order' | 'publishDate' | 'body' | undefined;
+        | 'title'
+        | 'description'
+        | 'roll'
+        | 'location'
+        | 'order'
+        | 'publishDate'
+        | 'body'
+        | undefined;
       if (field) {
         item[field] = target.value;
         return;
@@ -1746,6 +1884,28 @@ export function initAdminStudio(): void {
       const mExif = target.dataset.modalExif as keyof WorkExif | undefined;
       if (mExif) {
         state.editModal.exif[mExif] = target.value;
+        return;
+      }
+      const metaIdx = target.dataset.idx !== undefined ? Number(target.dataset.idx) : -1;
+      if (metaIdx >= 0 && metaIdx < state.editModal.images.length) {
+        const metaItem =
+          state.editModal.photoMeta[metaIdx] ||
+          (state.editModal.photoMeta[metaIdx] = { src: state.editModal.images[metaIdx] });
+        const pmField = target.dataset.modalMetaField as
+          | 'caption'
+          | 'roll'
+          | 'location'
+          | 'date'
+          | undefined;
+        if (pmField) {
+          metaItem[pmField] = target.value;
+          return;
+        }
+        const pmExif = target.dataset.modalMetaExif as keyof WorkExif | undefined;
+        if (pmExif) {
+          metaItem.exif ??= {};
+          metaItem.exif[pmExif] = target.value;
+        }
       }
     }
   });
@@ -1787,6 +1947,13 @@ export function initAdminStudio(): void {
             };
             state.editModal?.newUploads.push(pending);
             state.editModal?.images.push(rel);
+            state.editModal?.photoMeta.push({
+              src: rel,
+              date: processed.exif.shootDate
+                ? localDateTimeToIso(processed.exif.shootDate).slice(0, 10)
+                : undefined,
+              exif: buildExifForPublish(processed.exif),
+            });
           }
           render();
         })();
@@ -2067,6 +2234,18 @@ export function initAdminStudio(): void {
         const imgs = [work.data.thumbnail, ...(work.data.gallery ?? [])].filter((v): v is string =>
           Boolean(v),
         );
+        const existingMeta = Array.isArray(work.data.photoMeta) ? work.data.photoMeta : [];
+        const alignedMeta: WorkPhotoMeta[] = imgs.map((rel, i) => {
+          const found =
+            existingMeta.find((m) => m.src && m.src.trim() === rel) ?? existingMeta[i] ?? undefined;
+          return found
+            ? {
+                ...found,
+                src: rel,
+                exif: found.exif ? { ...found.exif } : undefined,
+              }
+            : { src: rel };
+        });
         state.editModal = {
           workPath: work.path,
           title: work.data.title,
@@ -2078,6 +2257,7 @@ export function initAdminStudio(): void {
           body: work.body,
           exif: { ...(work.data.exif ?? {}) },
           images: imgs,
+          photoMeta: alignedMeta,
           newUploads: [],
           saving: false,
         };
@@ -2114,6 +2294,10 @@ export function initAdminStudio(): void {
         if (nextIdx >= 0 && nextIdx < state.editModal.images.length) {
           const [moved] = state.editModal.images.splice(idx, 1);
           state.editModal.images.splice(nextIdx, 0, moved);
+          if (state.editModal.photoMeta.length > idx) {
+            const [movedMeta] = state.editModal.photoMeta.splice(idx, 1);
+            state.editModal.photoMeta.splice(nextIdx, 0, movedMeta);
+          }
           render();
         }
         break;
@@ -2123,6 +2307,7 @@ export function initAdminStudio(): void {
         const idx = Number(el.dataset.idx);
         if (idx >= 0 && idx < state.editModal.images.length) {
           state.editModal.images.splice(idx, 1);
+          state.editModal.photoMeta.splice(idx, 1);
           render();
         }
         break;
@@ -2147,6 +2332,20 @@ export function initAdminStudio(): void {
 
         const [cover, ...rest] = modal.images;
         const orderNum = modal.order.trim() ? Number(modal.order.trim()) : undefined;
+        const cleanedMeta: WorkPhotoMeta[] = modal.images.map((rel, idx) => {
+          const raw = modal.photoMeta[idx] || {};
+          const out: WorkPhotoMeta = { src: rel };
+          if (raw.caption?.trim()) out.caption = raw.caption.trim();
+          if (raw.roll?.trim()) out.roll = raw.roll.trim();
+          if (raw.location?.trim()) out.location = raw.location.trim();
+          if (raw.date?.trim()) out.date = raw.date.trim();
+          const ex = buildExifForPublish(raw.exif);
+          if (ex) out.exif = ex;
+          return out;
+        });
+        const hasAnyMeta = cleanedMeta.some(
+          (m) => Boolean(m.caption || m.roll || m.location || m.date || m.exif),
+        );
         work.data = {
           ...work.data,
           title: modal.title.trim(),
@@ -2158,6 +2357,7 @@ export function initAdminStudio(): void {
           thumbnail: cover,
           gallery: rest,
           exif: buildExifForPublish(modal.exif),
+          photoMeta: hasAnyMeta ? cleanedMeta : undefined,
         };
         work.body = modal.body.trim();
 

@@ -374,6 +374,8 @@
 .pf-lightbox {
   position: fixed;
   inset: 0;
+  padding: 4.5rem 1.25rem 2rem;
+  box-sizing: border-box;
   background: rgba(15, 12, 8, 0.96);
   z-index: 1000;
   display: flex;
@@ -384,13 +386,23 @@
   transition: opacity 0.5s;
   backdrop-filter: blur(20px);
 }
+@media (min-width: 761px) {
+  .pf-lightbox {
+    padding: 4.75rem 6rem 2rem;
+  }
+}
 .pf-lightbox.active {
   opacity: 1;
   pointer-events: auto;
 }
 .pf-lightbox-content {
-  max-width: 90vw;
+  max-width: 100%;
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   position: relative;
+  z-index: 1;
   transform: scale(0.94);
   transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -398,19 +410,78 @@
   transform: scale(1);
 }
 .pf-lightbox img {
-  max-width: 90vw;
-  max-height: 78vh;
+  max-width: 100%;
+  max-height: 74vh;
+  width: auto;
+  height: auto;
+  margin-inline: auto;
   display: block;
   box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
   transition: opacity 0.35s;
 }
 .pf-lightbox-meta {
+  width: 100%;
   color: #fff;
   padding-top: 18px;
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
   gap: 24px;
+}
+#work-lightbox .pf-lightbox-meta {
+  max-width: 64rem;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.7rem;
+}
+.pf-lb-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+.pf-lb-roll {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.65rem;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #f3ede4;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+}
+.pf-lb-roll[hidden] {
+  display: none;
+}
+.pf-lb-exif {
+  margin: 0;
+  padding-top: 0.65rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.35rem;
+}
+.pf-lb-exif[hidden] {
+  display: none;
+}
+.pf-lb-exif-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+.pf-lb-exif-item dt {
+  font-size: 0.64rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.58);
+}
+.pf-lb-exif-item dd {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: #fff;
 }
 .pf-lb-link {
   display: inline-flex;
@@ -429,6 +500,7 @@
 }
 .pf-lb-btn {
   position: fixed;
+  z-index: 20;
   background: rgba(255, 255, 255, 0.08);
   border: 1px solid rgba(255, 255, 255, 0.18);
   color: #fff;
@@ -467,6 +539,7 @@
 }
 .pf-lb-counter {
   position: fixed;
+  z-index: 20;
   top: 32px;
   left: 32px;
   color: rgba(255, 255, 255, 0.5);

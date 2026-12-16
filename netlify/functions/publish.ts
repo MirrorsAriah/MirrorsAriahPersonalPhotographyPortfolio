@@ -1,6 +1,11 @@
 import type { Config } from '@netlify/functions';
 import { authorizeApiRequest, jsonResponse } from './_lib/auth';
-import { serializeWorkMarkdown, type WorkData } from './_lib/frontmatter';
+import {
+  serializeWorkMarkdown,
+  type WorkData,
+  type WorkExif,
+  type WorkPhotoMeta,
+} from './_lib/frontmatter';
 import { commitAtomicChanges } from './_lib/github';
 import {
   assertValidImagePath,
@@ -18,11 +23,64 @@ interface BlobInput {
   sha: string;
 }
 
+interface WorkPhotoInput {
+  src?: string;
+  caption?: string;
+  roll?: string;
+  location?: string;
+  date?: string;
+  exif?: WorkExif;
+}
+
 interface WorkWriteInput {
   path?: string;
   slug?: string;
-  data: WorkData;
+  data: WorkData & { photos?: WorkPhotoInput[] };
   body?: string;
+}
+
+function cleanExifInput(raw?: WorkExif): WorkExif | undefined {
+  if (!raw || typeof raw !== 'object') return undefined;
+  const out: WorkExif = {};
+  for (const key of [
+    'camera',
+    'lens',
+    'filmStock',
+    'format',
+    'focalLength',
+    'aperture',
+    'shutter',
+  ] as const) {
+    const val = raw[key];
+    if (val !== undefined && String(val).trim()) {
+      out[key] = String(val).trim();
+    }
+  }
+  if (raw.iso !== undefined && String(raw.iso).trim()) {
+    const s = String(raw.iso).trim();
+    const num = Number(s);
+    out.iso = /^\d+$/.test(s) && Number.isFinite(num) ? num : s;
+  }
+  return Object.keys(out).length > 0 ? out : undefined;
+}
+
+function sanitizePhotoMetaItem(raw: WorkPhotoMeta, label = '组图元数据'): WorkPhotoMeta | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const out: WorkPhotoMeta = {};
+  if (typeof raw.src === 'string' && raw.src.trim()) {
+    const mapped = fromRelativeAssetPath(raw.src);
+    if (!mapped) {
+      throw new Error(`非法的${label}引用路径：${raw.src}`);
+    }
+    out.src = raw.src.trim();
+  }
+  if (typeof raw.caption === 'string' && raw.caption.trim()) out.caption = raw.caption.trim();
+  if (typeof raw.roll === 'string' && raw.roll.trim()) out.roll = raw.roll.trim();
+  if (typeof raw.location === 'string' && raw.location.trim()) out.location = raw.location.trim();
+  if (typeof raw.date === 'string' && raw.date.trim()) out.date = raw.date.trim();
+  const cleanExif = cleanExifInput(raw.exif);
+  if (cleanExif) out.exif = cleanExif;
+  return Object.keys(out).length > 0 ? out : null;
 }
 
 interface PublishBody {
@@ -79,30 +137,69 @@ export default async function handler(req: Request): Promise<Response> {
       assertValidWorkPath(targetPath);
       usedWorkPaths.add(targetPath);
 
-      if (item.data.thumbnail) {
-        const mapped = fromRelativeAssetPath(item.data.thumbnail);
-        if (!mapped) {
-          throw new Error(`非法的封面引用路径：${item.data.thumbnail}`);
+      let thumbnail = item.data.thumbnail ? String(item.data.thumbnail).trim() : undefined;
+      let gallery = Array.isArray(item.data.gallery)
+        ? item.data.gallery.map((g) => String(g).trim()).filter(Boolean)
+        : [];
+      let rawPhotoMeta: WorkPhotoMeta[] = Array.isArray(item.data.photoMeta)
+        ? item.data.photoMeta
+        : [];
+
+      // Ergonomic album shorthand: allow callers (e.g. Film Archive) to pass `data.photos`
+      // directly with per-photo metadata when `thumbnail`/`gallery` are not specified.
+      if (Array.isArray(item.data.photos) && item.data.photos.length > 0) {
+        const validPhotos = item.data.photos.filter(
+          (p) => p && typeof p.src === 'string' && p.src.trim(),
+        );
+        if (validPhotos.length > 0) {
+          if (!thumbnail) {
+            thumbnail = String(validPhotos[0].src).trim();
+          }
+          if (gallery.length === 0 && validPhotos.length > 1) {
+            gallery = validPhotos.slice(1).map((p) => String(p.src).trim());
+          }
+          if (rawPhotoMeta.length === 0) {
+            rawPhotoMeta = validPhotos.map((p) => ({
+              src: p.src,
+              caption: p.caption,
+              roll: p.roll,
+              location: p.location,
+              date: p.date,
+              exif: p.exif,
+            }));
+          }
         }
       }
-      for (const g of item.data.gallery ?? []) {
+
+      if (thumbnail) {
+        const mapped = fromRelativeAssetPath(thumbnail);
+        if (!mapped) {
+          throw new Error(`非法的封面引用路径：${thumbnail}`);
+        }
+      }
+      for (const g of gallery) {
         const mapped = fromRelativeAssetPath(g);
         if (!mapped) {
           throw new Error(`非法的组图引用路径：${g}`);
         }
       }
 
+      const photoMeta = rawPhotoMeta
+        .map((m) => sanitizePhotoMetaItem(m))
+        .filter((m): m is WorkPhotoMeta => m !== null);
+
       const content = serializeWorkMarkdown({
         data: {
           ...item.data,
           title,
           description: String(item.data.description ?? ''),
+          thumbnail,
           tech: Array.isArray(item.data.tech)
             ? item.data.tech.map((t) => String(t).trim()).filter(Boolean)
             : [],
-          gallery: Array.isArray(item.data.gallery)
-            ? item.data.gallery.map((g) => String(g).trim()).filter(Boolean)
-            : [],
+          gallery,
+          exif: cleanExifInput(item.data.exif),
+          photoMeta: photoMeta.length > 0 ? photoMeta : undefined,
         },
         body: item.body,
       });

@@ -789,6 +789,10 @@
 }
 
 /* ===== 8. 作品详情页 (/works/[slug])：画廊实木/金属装裱 + 复古测光表 EXIF 舱 ===== */
+:root[data-style='skeuomorphic'] .work-stage {
+  gap: 0.95rem;
+}
+
 :root[data-style='skeuomorphic'] .article-image-trigger {
   padding: clamp(12px, 2.2vw, 24px);
   border-radius: 10px;
@@ -797,12 +801,62 @@
   box-shadow: var(--sk-shadow-raised);
 }
 
+:root[data-style='skeuomorphic'] .work-stage-nav {
+  background: var(--sk-metal-btn);
+  color: var(--color-text);
+  border: 1px solid var(--color-line-strong);
+  box-shadow: var(--sk-shadow-button);
+  backdrop-filter: none;
+}
+
+:root[data-style='skeuomorphic'] .work-stage-nav:hover {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  border-color: var(--color-accent-hover);
+}
+
+:root[data-style='skeuomorphic'] .work-strip {
+  padding: 0.65rem 0.75rem;
+  border-radius: 10px;
+  background: var(--sk-well-bg);
+  border: 1px solid var(--color-line-strong);
+  box-shadow: var(--sk-shadow-well);
+}
+
+:root[data-style='skeuomorphic'] .work-strip-item {
+  border-radius: 6px;
+  background: var(--sk-mat-bg);
+  border: 1px solid var(--color-line-strong);
+  box-shadow: var(--sk-shadow-button);
+}
+
+:root[data-style='skeuomorphic'] .work-strip-item.is-active {
+  border-color: var(--color-accent);
+  box-shadow:
+    0 0 0 2px var(--color-accent),
+    var(--sk-shadow-button);
+}
+
 :root[data-style='skeuomorphic'] .article-image {
   border-radius: 3px;
   border: 1px solid rgba(0, 0, 0, 0.22);
   box-shadow:
     0 0 0 4px rgba(0, 0, 0, 0.04),
     inset 0 1px 4px rgba(0, 0, 0, 0.4);
+}
+
+:root[data-style='skeuomorphic'] .work-exif-head {
+  padding: 0.75rem 1.25rem;
+  border-radius: 10px;
+  background: var(--sk-paper-grad);
+  border: 1px solid var(--color-line-strong);
+  box-shadow: var(--sk-shadow-raised);
+}
+
+:root[data-style='skeuomorphic'] .work-exif-frame-idx {
+  background: var(--sk-meter-bg);
+  color: var(--sk-meter-text);
+  border: 1px solid var(--color-line-strong);
 }
 
 /* 复古相机测光表 / 机顶 LCD 参数窗 */
@@ -850,14 +904,36 @@
   text-shadow: 0 0 10px rgba(243, 196, 130, 0.28);
 }
 
+:root[data-style='skeuomorphic'] .work-series-rolls {
+  border-radius: 10px;
+  background: var(--sk-paper-grad);
+  border: 1px solid var(--color-line-strong);
+  box-shadow: var(--sk-shadow-raised);
+}
+
+:root[data-style='skeuomorphic'] .work-series-roll-btn,
+:root[data-style='skeuomorphic'] .work-roll-filter {
+  background: var(--sk-metal-btn);
+  color: var(--color-text);
+  border: 1px solid var(--color-line-strong);
+  box-shadow: var(--sk-shadow-button);
+}
+
+:root[data-style='skeuomorphic'] .work-roll-filter.is-active {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  border-color: var(--color-accent-hover);
+  box-shadow: var(--sk-shadow-pressed);
+}
+
 /* 组图画廊：实体接触印相相纸 */
 :root[data-style='skeuomorphic'] .work-gallery-grid {
   gap: 1.75rem;
 }
 
-:root[data-style='skeuomorphic'] .work-gallery-item {
+:root[data-style='skeuomorphic'] .work-frame-card {
   padding: 10px;
-  border-radius: 8px;
+  border-radius: 10px;
   background: var(--sk-mat-bg);
   border: 1px solid var(--color-line-strong);
   box-shadow: var(--sk-shadow-raised);
@@ -867,14 +943,33 @@
     border-color 220ms ease;
 }
 
-:root[data-style='skeuomorphic'] .work-gallery-item:hover {
+:root[data-style='skeuomorphic'] .work-frame-card:hover {
   transform: translateY(-4px);
   border-color: var(--color-accent);
   box-shadow: var(--sk-shadow-hover);
 }
 
+:root[data-style='skeuomorphic'] .work-frame-card.is-active {
+  border-color: var(--color-accent);
+  box-shadow:
+    0 0 0 2px var(--color-accent),
+    var(--sk-shadow-hover);
+}
+
+:root[data-style='skeuomorphic'] .work-gallery-item {
+  padding: 0;
+  border-radius: 4px;
+  background: transparent;
+  border: 1px solid rgba(0, 0, 0, 0.16);
+  box-shadow: none;
+}
+
 :root[data-style='skeuomorphic'] .work-gallery-item img {
   border-radius: 3px;
+}
+
+:root[data-style='skeuomorphic'] .work-frame-meta {
+  padding: 0.85rem 0.45rem 0.35rem;
 }
 
 /* ===== 9. 博客索引、标签页、博文详情与评论 ===== */

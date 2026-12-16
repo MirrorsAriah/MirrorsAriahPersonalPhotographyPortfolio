@@ -21,6 +21,15 @@ const exifSchema = z
   })
   .optional();
 
+const photoMetaSchema = z.object({
+  src: z.string().optional(),
+  caption: z.string().optional(),
+  roll: z.string().optional(),
+  location: z.string().optional(),
+  date: z.string().optional(),
+  exif: exifSchema,
+});
+
 // Astro 7 Content Layer API: each collection declares a `loader`.
 // Authors add Markdown/MDX files under the `base` directories below.
 const works = defineCollection({
@@ -36,6 +45,7 @@ const works = defineCollection({
       gallery: z.array(image()).default([]),
       location: z.string().optional(),
       exif: exifSchema,
+      photoMeta: z.array(photoMetaSchema).default([]),
       order: z.number().optional(),
       publishDate: z.coerce.date(),
     }),

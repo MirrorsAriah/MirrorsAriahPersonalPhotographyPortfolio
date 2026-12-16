@@ -690,6 +690,44 @@
   border: 1px solid var(--color-line-strong);
 }
 
+:root[data-style='darkroom-amber'] .work-stage-nav {
+  border-radius: 3px;
+  border: 1px solid var(--color-line-strong);
+  background: rgba(12, 7, 6, 0.85);
+  color: var(--dr-rebate-fg);
+}
+
+:root[data-style='darkroom-amber'] .work-stage-nav:hover {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  border-color: var(--color-accent);
+}
+
+:root[data-style='darkroom-amber'] .work-strip-item {
+  border-radius: 3px;
+  background: var(--dr-rebate);
+  border: 1px solid var(--color-line-strong);
+  color: var(--dr-timer-sub);
+}
+
+:root[data-style='darkroom-amber'] .work-strip-item.is-active {
+  border-color: var(--color-accent);
+  color: var(--dr-rebate-fg);
+  box-shadow: 0 0 0 1px var(--color-accent), 0 0 16px -6px var(--dr-glow);
+}
+
+:root[data-style='darkroom-amber'] .work-exif-head {
+  border-radius: 3px;
+  border: 1px solid var(--color-line-strong);
+  background: var(--color-surface);
+}
+
+:root[data-style='darkroom-amber'] .work-exif-frame-idx {
+  background: var(--dr-timer-bg);
+  color: var(--dr-timer-fg);
+  border: 1px solid rgba(240, 83, 44, 0.35);
+}
+
 :root[data-style='darkroom-amber'] .work-exif-bar {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
@@ -718,11 +756,37 @@
   font-weight: 600;
 }
 
+:root[data-style='darkroom-amber'] .work-series-rolls,
+:root[data-style='darkroom-amber'] .work-series-roll-btn,
+:root[data-style='darkroom-amber'] .work-roll-filter {
+  border-radius: 3px;
+  border: 1px solid var(--color-line-strong);
+}
+
+:root[data-style='darkroom-amber'] .work-roll-filter.is-active {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  border-color: var(--color-accent);
+}
+
+:root[data-style='darkroom-amber'] .work-frame-card {
+  border-radius: 3px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-line-strong);
+}
+
+:root[data-style='darkroom-amber'] .work-frame-card:hover,
+:root[data-style='darkroom-amber'] .work-frame-card.is-active {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 1px var(--color-accent), 0 14px 32px -16px var(--dr-glow);
+}
+
 :root[data-style='darkroom-amber'] .work-gallery-item {
   padding: 0.55rem;
-  border-radius: 3px;
+  border-radius: 0;
   background: var(--dr-rebate);
-  border: 1px solid var(--color-line-strong);
+  border: 0;
+  border-bottom: 1px solid var(--color-line-strong);
 }
 
 :root[data-style='darkroom-amber'] .work-gallery-item:hover {

@@ -1,108 +1,528 @@
 ---
-import { getCollection, render } from 'astro:content';
-import { Image } from 'astro:assets';
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import { Image, getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ContactSection from '../../components/ContactSection.astro';
 import { withBase } from '../../lib/url';
 import { formatDate, t } from '../../i18n';
+import {
+  buildWorkDetailModel,
+  formatShortDate,
+  type WorkExifData,
+  type WorkPhotoMetaEntry,
+} from '../../lib/work-frames';
+
+interface PreviewWorkProp {
+  id: string;
+  data: {
+    title: string;
+    description: string;
+    tech: string[];
+    thumbnail?: ImageMetadata;
+    gallery: ImageMetadata[];
+    location?: string;
+    exif?: WorkExifData;
+    photoMeta: WorkPhotoMetaEntry[];
+    publishDate: Date;
+  };
+  bodyNote: string;
+}
+
+interface PageProps {
+  entry?: CollectionEntry<'works'>;
+  previewWork?: PreviewWorkProp;
+}
 
 export async function getStaticPaths() {
   const entries = await getCollection('works');
-  return entries.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+  const paths: Array<{ params: { slug: string }; props: PageProps }> = entries.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+
+  // DEV-only multi-roll album showcase so mixed-film UI & all 7 templates can be
+  // visually verified without modifying the user's real works in `src/content/works/`.
+  if (import.meta.env.DEV && entries.length > 0) {
+    const pool = entries
+      .map((item) => item.data.thumbnail)
+      .filter((img): img is ImageMetadata => Boolean(img));
+    if (pool.length > 0) {
+      const pick = (i: number) => pool[i % pool.length];
+      const frames = [pick(0), pick(1), pick(2), pick(3)];
+      paths.push({
+        params: { slug: '__album-preview' },
+        props: {
+          previewWork: {
+            id: '__album-preview',
+            data: {
+              title: '光影巡游 · 跨卷胶片影集',
+              description:
+                '精选自三卷不同时期、不同机器与胶卷的成片合集；切换帧画面或查看下方画廊时，拍摄器材、胶卷、地点与曝光参数会按单张底片独立呈现。',
+              tech: ['专题影集', '胶片摄影', '跨卷混编', '人文与风光'],
+              thumbnail: frames[0],
+              gallery: frames.slice(1),
+              location: '海南 · 海岸与城市',
+              publishDate: new Date('2026-11-18T17:30:00+08:00'),
+              exif: {
+                camera: 'Pentacon 6',
+                lens: 'MC Biometar 2,8 / 80',
+                filmStock: 'Lucky new SHD 400',
+                format: '120',
+                iso: 400,
+              },
+              photoMeta: [
+                {
+                  src: '../../assets/uploads/1.jpg',
+                  caption: '午后窗边的树影与慢下来的光',
+                  roll: '#038 · Lucky SHD 400 (120)',
+                  location: '海口 · 老街阳台',
+                  date: '2026-11-11',
+                  exif: {
+                    camera: 'Pentacon 6',
+                    lens: 'MC Biometar 2,8 / 80 Carl Zeiss Jena DDR',
+                    filmStock: 'Lucky new SHD 400',
+                    format: '120',
+                    focalLength: '80mm',
+                    aperture: 'f/4',
+                    shutter: '1/125s',
+                    iso: 400,
+                  },
+                },
+                {
+                  src: '../../assets/uploads/2.jpg',
+                  caption: '世纪大桥斜拉索向海面尽头伸展',
+                  roll: '#035 · Kodak Gold 200 (135)',
+                  location: '海口 · 世纪大桥',
+                  date: '2026-10-02',
+                  exif: {
+                    camera: 'Canon A-1',
+                    lens: 'Canon FD 50mm f/1.4 S.S.C.',
+                    filmStock: 'Kodak Gold 200',
+                    format: '135',
+                    focalLength: '50mm',
+                    aperture: 'f/8',
+                    shutter: '1/500s',
+                    iso: 200,
+                  },
+                },
+                {
+                  src: '../../assets/uploads/3.jpg',
+                  caption: '积云在夏日晴空下练习形状',
+                  roll: '#031 · Fujifilm Pro 400H (120)',
+                  location: '文昌 · 铜鼓岭',
+                  date: '2026-08-19',
+                  exif: {
+                    camera: 'Fuji GS645S Professional Wide60',
+                    lens: 'EBC Fujinon W 60mm f/4',
+                    filmStock: 'Fujifilm Pro 400H',
+                    format: '120 (6x4.5)',
+                    focalLength: '60mm',
+                    aperture: 'f/11',
+                    shutter: '1/250s',
+                    iso: 400,
+                  },
+                },
+                {
+                  src: '../../assets/uploads/4.jpg',
+                  caption: '霓虹亮起前的最后五分钟落日剧场',
+                  roll: '#035 · Kodak Gold 200 (135)',
+                  location: '海口 · 西海岸',
+                  date: '2026-10-03',
+                  exif: {
+                    camera: 'Canon A-1',
+                    lens: 'Tokina AT-X 28-85mm f/3.5-4.5',
+                    filmStock: 'Kodak Gold 200',
+                    format: '135',
+                    focalLength: '35mm',
+                    aperture: 'f/5.6',
+                    shutter: '1/60s',
+                    iso: 200,
+                  },
+                },
+              ],
+            },
+            bodyNote:
+              '这组样例演示了从「底片档案馆」专题影集跨卷推送到个人站后的完整信息结构：来自 Pentacon 6 (120)、Canon A-1 (135) 与 Fuji GS645S (6×4.5) 的四帧画面各自保留了独立的机身、镜头、胶卷型号、画幅、拍摄时间、地点与曝光参数，不会再被封面头图的参数覆盖或污染。',
+          },
+        },
+      });
+    }
+  }
+
+  return paths;
 }
 
-const { entry } = Astro.props;
-const { Content } = await render(entry);
+const { entry, previewWork } = Astro.props as PageProps;
+const workData = entry ? entry.data : previewWork!.data;
+const workId = entry ? entry.id : previewWork!.id;
+const rendered = entry ? await render(entry) : null;
+const Content = rendered?.Content;
 
-const exif = entry.data.exif;
-const exifItems = [
-  entry.data.location ? { label: '地点', value: entry.data.location } : null,
-  exif?.camera ? { label: '机身', value: exif.camera } : null,
-  exif?.lens ? { label: '镜头', value: exif.lens } : null,
-  exif?.filmStock ? { label: '胶卷', value: exif.filmStock } : null,
-  exif?.format ? { label: '画幅', value: exif.format } : null,
-  exif?.focalLength ? { label: '焦段', value: exif.focalLength } : null,
-  exif?.aperture ? { label: '光圈', value: exif.aperture } : null,
-  exif?.shutter ? { label: '快门', value: exif.shutter } : null,
-  exif?.iso !== undefined && exif.iso !== '' ? { label: 'ISO', value: String(exif.iso) } : null,
-].filter((item): item is { label: string; value: string } => item !== null);
+const model = buildWorkDetailModel({
+  title: workData.title,
+  thumbnail: workData.thumbnail,
+  gallery: workData.gallery,
+  location: workData.location,
+  publishDate: workData.publishDate,
+  exif: workData.exif,
+  photoMeta: workData.photoMeta,
+});
 
-const gallery = entry.data.gallery ?? [];
-const totalPhotos = (entry.data.thumbnail ? 1 : 0) + gallery.length;
+const totalPhotos = model.frames.length;
+const isMulti = totalPhotos > 1;
+const firstFrame = model.frames[0];
+
+const resolvedImages = await Promise.all(
+  model.frames.map(async (frame) => {
+    const [stageImg, stripImg] = await Promise.all([
+      getImage({ src: frame.image, width: 1600 }),
+      getImage({ src: frame.image, width: 240 }),
+    ]);
+    return {
+      index: frame.index,
+      isCover: frame.isCover,
+      stageSrc: stageImg.src,
+      stageWidth: Number(stageImg.attributes.width) || frame.image.width,
+      stageHeight: Number(stageImg.attributes.height) || frame.image.height,
+      thumbSrc: stripImg.src,
+      caption: frame.caption || `${workData.title}${frame.isCover && isMulti ? ' · 封面' : isMulti ? ` · 第 ${String(frame.index + 1).padStart(2, '0')} 帧` : ''}`,
+      shortCaption: frame.caption || (frame.isCover && isMulti ? '封面主帧' : `第 ${String(frame.index + 1).padStart(2, '0')} 帧`),
+      roll: frame.roll || '',
+      rollKey: frame.rollKey,
+      rollLabel: frame.rollLabel,
+      showRollPill: Boolean(frame.roll || model.isMultiRoll),
+      exifItems: frame.exifItems,
+      compactSpecs: frame.compactSpecs,
+      alt: frame.caption ? `${workData.title} — ${frame.caption}` : `${workData.title}${isMulti ? ` - 图 ${frame.index + 1}` : ''}`,
+    };
+  }),
+);
+
+const initialFrame = resolvedImages[0];
+const dateDisplay = formatDate(workData.publishDate);
+const clientFramesPayload = JSON.stringify(
+  resolvedImages.map((item) => ({
+    index: item.index,
+    isCover: item.isCover,
+    stageSrc: item.stageSrc,
+    stageWidth: item.stageWidth,
+    stageHeight: item.stageHeight,
+    caption: item.caption,
+    shortCaption: item.shortCaption,
+    rollLabel: item.showRollPill ? item.rollLabel : '',
+    rollKey: item.rollKey,
+    alt: item.alt,
+    exifItems: item.exifItems,
+  })),
+);
 ---
 
 <BaseLayout
-  title={entry.data.title}
-  description={entry.data.description}
+  title={workData.title}
+  description={workData.description}
   ogType="article"
-  image={withBase(`/og/works/${entry.id}.png`)}
+  image={entry ? withBase(`/og/works/${workId}.png`) : undefined}
 >
-  <article data-pagefind-body>
-    <header class="page-head section article-head">
+  <article data-pagefind-body={entry ? true : undefined}>
+    <header class="page-head section article-head" data-multi-photo={isMulti ? 'true' : undefined}>
       <p class="eyebrow">{t('work.eyebrow')}</p>
-      <h1>{entry.data.title}</h1>
-      {entry.data.description && <p class="lead">{entry.data.description}</p>}
+      <h1>{workData.title}</h1>
+      {workData.description && <p class="lead">{workData.description}</p>}
       <div class="entry-meta">
-        <time datetime={entry.data.publishDate.toISOString()}
-          >{formatDate(entry.data.publishDate)}</time
-        >
-        {entry.data.tech.length > 0 && <span>{entry.data.tech.join(' / ')}</span>}
-        {gallery.length > 0 && <span>组图 · {totalPhotos} 张</span>}
+        <time datetime={workData.publishDate.toISOString()}>{dateDisplay}</time>
+        {workData.tech.length > 0 && <span>{workData.tech.join(' / ')}</span>}
+        {isMulti && <span>组图 · {totalPhotos} 张</span>}
+        {
+          model.isMultiRoll && (
+            <span class="work-multi-roll-tag">
+              跨 {model.seriesSummary.rollCount} 卷底片
+            </span>
+          )
+        }
       </div>
+
       {
-        entry.data.thumbnail && (
-          <button
-            type="button"
-            class="article-image-trigger"
-            data-work-lb-item
-            data-caption={`${entry.data.title}${gallery.length > 0 ? ' · 封面' : ''}`}
-            aria-label={`放大查看：${entry.data.title}`}
-          >
-            <Image
-              class="article-image"
-              src={entry.data.thumbnail}
-              alt={entry.data.title}
-              widths={[720, 1040, 1600]}
-              sizes="(min-width: 900px) 72rem, 100vw"
-            />
-          </button>
+        initialFrame && (
+          <div class="work-stage" data-work-stage>
+            <div class="work-stage-frame">
+              <button
+                type="button"
+                class="article-image-trigger"
+                id="work-stage-trigger"
+                data-work-open-lb="0"
+                aria-label={`放大查看：${initialFrame.caption}`}
+              >
+                <Image
+                  class="article-image"
+                  id="work-stage-img"
+                  src={firstFrame.image}
+                  alt={initialFrame.alt}
+                  widths={[720, 1040, 1600]}
+                  sizes="(min-width: 900px) 72rem, 100vw"
+                />
+                {isMulti && (
+                  <span class="work-stage-badge" id="work-stage-badge" aria-hidden="true">
+                    01 / {String(totalPhotos).padStart(2, '0')}
+                  </span>
+                )}
+              </button>
+              {isMulti && (
+                <>
+                  <button
+                    type="button"
+                    class="work-stage-nav work-stage-nav--prev"
+                    data-work-stage-step="-1"
+                    aria-label="上一张照片"
+                  >
+                    <svg
+                      width="18"
+                      height="18"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.75"
+                      aria-hidden="true"
+                    >
+                      <path d="M15 18l-6-6 6-6" />
+                    </svg>
+                  </button>
+                  <button
+                    type="button"
+                    class="work-stage-nav work-stage-nav--next"
+                    data-work-stage-step="1"
+                    aria-label="下一张照片"
+                  >
+                    <svg
+                      width="18"
+                      height="18"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.75"
+                      aria-hidden="true"
+                    >
+                      <path d="M9 18l6-6-6-6" />
+                    </svg>
+                  </button>
+                </>
+              )}
+            </div>
+
+            {isMulti && (
+              <div class="work-strip" role="tablist" aria-label="组图底片切换条">
+                {resolvedImages.map((frame) => (
+                  <button
+                    type="button"
+                    class={`work-strip-item${frame.index === 0 ? ' is-active' : ''}`}
+                    role="tab"
+                    data-work-select={frame.index}
+                    aria-selected={frame.index === 0 ? 'true' : 'false'}
+                    aria-label={`切换到第 ${frame.index + 1} 帧：${frame.shortCaption}`}
+                  >
+                    <img src={frame.thumbSrc} alt="" loading="lazy" decoding="async" />
+                    <span class="work-strip-idx">
+                      {String(frame.index + 1).padStart(2, '0')}
+                    </span>
+                    {model.isMultiRoll && frame.rollLabel && (
+                      <span class="work-strip-roll">{frame.rollLabel}</span>
+                    )}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
         )
       }
+
       {
-        exifItems.length > 0 && (
-          <dl class="work-exif-bar" aria-label="拍摄参数" data-pagefind-ignore>
-            {exifItems.map((item) => (
-              <div class="work-exif-item">
-                <dt>{item.label}</dt>
-                <dd>{item.value}</dd>
+        (initialFrame?.exifItems.length || isMulti || model.isMultiRoll) && (
+          <section class="work-exif-panel" aria-label="拍摄参数" data-pagefind-ignore>
+            {(isMulti || model.hasDistinctMeta) && (
+              <div class="work-exif-head">
+                <div class="work-exif-head-main">
+                  <span class="work-exif-frame-idx" id="work-exif-idx">
+                    01 / {String(totalPhotos).padStart(2, '0')}
+                  </span>
+                  <strong class="work-exif-caption" id="work-exif-caption">
+                    {initialFrame?.shortCaption || workData.title}
+                  </strong>
+                  <span
+                    class="work-roll-pill"
+                    id="work-exif-roll"
+                    hidden={!initialFrame?.showRollPill}
+                  >
+                    {initialFrame?.showRollPill ? initialFrame.rollLabel : ''}
+                  </span>
+                </div>
+                <span class="work-exif-scope">
+                  {model.isMultiRoll || model.hasDistinctMeta
+                    ? '当前帧独立参数 · 切换画面同步更新'
+                    : '全组拍摄参数'}
+                </span>
               </div>
-            ))}
-          </dl>
+            )}
+
+            <dl
+              class="work-exif-bar"
+              id="work-exif-bar"
+              aria-label="当前帧拍摄参数"
+              hidden={!initialFrame?.exifItems.length}
+            >
+              {initialFrame?.exifItems.map((item) => (
+                <div class="work-exif-item">
+                  <dt>{item.label}</dt>
+                  <dd>{item.value}</dd>
+                </div>
+              ))}
+            </dl>
+
+            {model.isMultiRoll && (
+              <div class="work-series-rolls" aria-label="本组涉及底片汇总">
+                <span class="work-series-rolls-label">收录底片</span>
+                <div class="work-series-rolls-list">
+                  {model.rollGroups.map((group) => (
+                    <button
+                      type="button"
+                      class="work-series-roll-btn"
+                      data-work-select={group.frameIndices[0]}
+                      title={`定位到「${group.label}」的第 ${group.frameIndices[0] + 1} 帧`}
+                    >
+                      <span>{group.label}</span>
+                      <span class="work-series-roll-cnt">{group.count} 张</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </section>
         )
       }
     </header>
 
     {
-      gallery.length > 0 && (
-        <section class="section work-gallery-section" aria-label="组图画廊">
-          <div class="work-gallery-grid">
-            {gallery.map((photo, idx) => (
-              <button
-                type="button"
-                class="work-gallery-item"
-                data-work-lb-item
-                data-caption={`${entry.data.title} · ${String(idx + 2).padStart(2, '0')} / ${String(totalPhotos).padStart(2, '0')}`}
-                aria-label={`查看大图 ${idx + 2}`}
-              >
-                <Image
-                  src={photo}
-                  alt={`${entry.data.title} - 图 ${idx + 2}`}
-                  widths={[640, 1040, 1500]}
-                  sizes="(min-width: 760px) 46vw, 100vw"
-                  loading="lazy"
-                />
-              </button>
-            ))}
+      isMulti && (
+        <section class="section work-gallery-section" aria-label="全组底片与参数清单">
+          <div class="work-gallery-head">
+            <div class="work-gallery-title-wrap">
+              <p class="eyebrow">CONTACT SHEET · 逐帧档案</p>
+              <h2>全组画面与独立参数</h2>
+              <span class="work-gallery-count" id="work-gallery-count">
+                共 {totalPhotos} 帧
+              </span>
+            </div>
+            {model.isMultiRoll && (
+              <div class="work-roll-filters" role="group" aria-label="按来源底片筛选">
+                <button
+                  type="button"
+                  class="work-roll-filter is-active"
+                  data-roll-filter="all"
+                  aria-pressed="true"
+                >
+                  全部 ({totalPhotos})
+                </button>
+                {model.rollGroups.map((group) => (
+                  <button
+                    type="button"
+                    class="work-roll-filter"
+                    data-roll-filter={group.key}
+                    aria-pressed="false"
+                  >
+                    {group.label} ({group.count})
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div class="work-gallery-grid" id="work-gallery-grid">
+            {model.frames.map((frame, idx) => {
+              const info = resolvedImages[idx];
+              const frameSpecs = [
+                frame.exif?.camera ? { label: '机身', value: frame.exif.camera } : null,
+                frame.exif?.lens ? { label: '镜头', value: frame.exif.lens } : null,
+                frame.exif?.filmStock
+                  ? {
+                      label: '胶卷',
+                      value: frame.exif.format
+                        ? `${frame.exif.filmStock} · ${frame.exif.format}`
+                        : frame.exif.filmStock,
+                    }
+                  : frame.exif?.format
+                    ? { label: '画幅', value: frame.exif.format }
+                    : null,
+                (() => {
+                  const exp = [
+                    frame.exif?.focalLength,
+                    frame.exif?.aperture,
+                    frame.exif?.shutter,
+                    frame.exif?.iso !== undefined
+                      ? `ISO ${String(frame.exif.iso).replace(/^ISO\s*/i, '')}`
+                      : undefined,
+                  ]
+                    .filter(Boolean)
+                    .join(' · ');
+                  return exp ? { label: '曝光', value: exp } : null;
+                })(),
+                frame.location ? { label: '地点', value: frame.location } : null,
+                frame.date ? { label: '日期', value: formatShortDate(frame.date) || frame.date } : null,
+              ].filter((x): x is { label: string; value: string } => x !== null);
+
+              return (
+                <article
+                  class={`work-frame-card${idx === 0 ? ' is-active' : ''}`}
+                  data-frame-index={idx}
+                  data-roll-group={frame.rollKey}
+                >
+                  <button
+                    type="button"
+                    class="work-gallery-item work-frame-media"
+                    data-work-open-lb={idx}
+                    aria-label={`放大查看第 ${idx + 1} 帧：${info.caption}`}
+                  >
+                    <Image
+                      src={frame.image}
+                      alt={info.alt}
+                      widths={[640, 1040, 1500]}
+                      sizes="(min-width: 760px) 46vw, 100vw"
+                      loading="lazy"
+                    />
+                    <span class="work-frame-num">
+                      {String(idx + 1).padStart(2, '0')}
+                      {frame.isCover ? ' · 封面' : ''}
+                    </span>
+                  </button>
+                  <div class="work-frame-meta">
+                    <div class="work-frame-meta-top">
+                      <div class="work-frame-title-group">
+                        <span class="work-frame-title">{info.shortCaption}</span>
+                        {info.showRollPill && (
+                          <span class="work-frame-roll">{info.rollLabel}</span>
+                        )}
+                      </div>
+                      <button
+                        type="button"
+                        class="work-frame-sync"
+                        data-work-select={idx}
+                        title="同步显示到主舞台并高亮参数栏"
+                      >
+                        主览
+                      </button>
+                    </div>
+                    {frameSpecs.length > 0 && (
+                      <dl class="work-frame-specs">
+                        {frameSpecs.map((spec) => (
+                          <div class="work-frame-spec">
+                            <dt>{spec.label}</dt>
+                            <dd>{spec.value}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                    )}
+                  </div>
+                </article>
+              );
+            })}
           </div>
         </section>
       )
@@ -112,11 +532,11 @@ const totalPhotos = (entry.data.thumbnail ? 1 : 0) + gallery.length;
       <aside class="article-toc">
         <p class="eyebrow">{t('work.stackEyebrow')}</p>
         <ul class="tech-list">
-          {entry.data.tech.map((item) => <li>{item}</li>)}
+          {workData.tech.map((item) => <li>{item}</li>)}
         </ul>
       </aside>
       <div class="prose">
-        <Content />
+        {Content ? <Content /> : previewWork ? <p>{previewWork.bodyNote}</p> : null}
       </div>
     </div>
   </article>
@@ -133,7 +553,7 @@ const totalPhotos = (entry.data.thumbnail ? 1 : 0) + gallery.length;
         aria-label="作品画廊灯箱"
       >
         <div class="pf-lb-counter" id="work-lb-counter">
-          01 / 01
+          01 / {String(totalPhotos).padStart(2, '0')}
         </div>
         <button class="pf-lb-btn pf-lb-close" id="work-lb-close" type="button" aria-label="关闭">
           <svg
@@ -147,7 +567,7 @@ const totalPhotos = (entry.data.thumbnail ? 1 : 0) + gallery.length;
             <path d="M18 6L6 18M6 6l12 12" />
           </svg>
         </button>
-        {totalPhotos > 1 && (
+        {isMulti && (
           <>
             <button
               class="pf-lb-btn pf-lb-prev"
@@ -188,14 +608,39 @@ const totalPhotos = (entry.data.thumbnail ? 1 : 0) + gallery.length;
         <div class="pf-lightbox-content">
           <img id="work-lb-img" src="" alt="" />
           <div class="pf-lightbox-meta">
-            <div class="pf-serif text-xl md:text-2xl" id="work-lb-caption" />
+            <div class="pf-lb-head">
+              <div class="pf-serif text-xl md:text-2xl" id="work-lb-caption" />
+              <span class="pf-lb-roll" id="work-lb-roll" hidden />
+            </div>
+            <dl class="pf-lb-exif" id="work-lb-exif" aria-label="当前照片拍摄参数" hidden />
           </div>
         </div>
       </div>
     )
   }
 
+  <script is:inline type="application/json" id="work-frames-data" set:html={clientFramesPayload} />
+
   <script>
+    interface ClientExifItem {
+      label: string;
+      value: string;
+    }
+
+    interface ClientFrame {
+      index: number;
+      isCover: boolean;
+      stageSrc: string;
+      stageWidth: number;
+      stageHeight: number;
+      caption: string;
+      shortCaption: string;
+      rollLabel: string;
+      rollKey: string;
+      alt: string;
+      exifItems: ClientExifItem[];
+    }
+
     let cleanupWorkLightbox: (() => void) | null = null;
 
     document.addEventListener('astro:before-swap', () => {
@@ -203,73 +648,302 @@ const totalPhotos = (entry.data.thumbnail ? 1 : 0) + gallery.length;
       cleanupWorkLightbox = null;
     });
 
+    function renderExifList(
+      container: HTMLElement | null,
+      items: ClientExifItem[],
+      itemClass: string,
+    ) {
+      if (!container) return;
+      container.replaceChildren();
+      if (!items.length) {
+        container.hidden = true;
+        return;
+      }
+      container.hidden = false;
+      const frag = document.createDocumentFragment();
+      for (const pair of items) {
+        const wrap = document.createElement('div');
+        wrap.className = itemClass;
+        const dt = document.createElement('dt');
+        dt.textContent = pair.label;
+        const dd = document.createElement('dd');
+        dd.textContent = pair.value;
+        wrap.append(dt, dd);
+        frag.appendChild(wrap);
+      }
+      container.appendChild(frag);
+    }
+
     document.addEventListener('astro:page-load', () => {
       cleanupWorkLightbox?.();
       cleanupWorkLightbox = null;
 
-      const items = Array.from(document.querySelectorAll<HTMLElement>('[data-work-lb-item]'));
+      const dataEl = document.getElementById('work-frames-data');
       const box = document.getElementById('work-lightbox');
-      if (!items.length || !box) return;
+      if (!dataEl || !box) return;
+
+      let frames: ClientFrame[] = [];
+      try {
+        frames = JSON.parse(dataEl.textContent || '[]') as ClientFrame[];
+      } catch {
+        frames = [];
+      }
+      if (!frames.length) return;
 
       const controller = new AbortController();
       const { signal } = controller;
+
+      const stageWrap = document.querySelector<HTMLElement>('[data-work-stage]');
+      const stageTrigger = document.getElementById('work-stage-trigger');
+      const stageImg = document.getElementById('work-stage-img') as HTMLImageElement | null;
+      const stageBadge = document.getElementById('work-stage-badge');
+      const exifIdx = document.getElementById('work-exif-idx');
+      const exifCaption = document.getElementById('work-exif-caption');
+      const exifRoll = document.getElementById('work-exif-roll');
+      const exifBar = document.getElementById('work-exif-bar');
+      const stripBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-work-select]'));
+      const frameCards = Array.from(document.querySelectorAll<HTMLElement>('.work-frame-card'));
+      const filterBtns = Array.from(
+        document.querySelectorAll<HTMLButtonElement>('[data-roll-filter]'),
+      );
+      const galleryCount = document.getElementById('work-gallery-count');
+
       const lbImg = document.getElementById('work-lb-img') as HTMLImageElement | null;
       const lbCounter = document.getElementById('work-lb-counter');
       const lbCaption = document.getElementById('work-lb-caption');
-      let curIdx = 0;
+      const lbRoll = document.getElementById('work-lb-roll');
+      const lbExif = document.getElementById('work-lb-exif');
 
-      const update = () => {
-        const trigger = items[curIdx];
-        const img = trigger.querySelector<HTMLImageElement>('img');
-        if (lbImg && img) {
-          lbImg.src = img.currentSrc || img.src;
-          lbImg.alt = img.alt || '';
+      let activeIdx = 0;
+
+      const formatCounter = (idx: number) =>
+        `${String(idx + 1).padStart(2, '0')} / ${String(frames.length).padStart(2, '0')}`;
+
+      const selectFrame = (idx: number, opts?: { scrollStrip?: boolean }) => {
+        const next = ((idx % frames.length) + frames.length) % frames.length;
+        activeIdx = next;
+        const frame = frames[next];
+        const cntStr = formatCounter(next);
+
+        if (stageImg) {
+          stageImg.src = frame.stageSrc;
+          stageImg.alt = frame.alt;
+          stageImg.width = frame.stageWidth;
+          stageImg.height = frame.stageHeight;
         }
-        if (lbCaption) lbCaption.textContent = trigger.dataset.caption || '';
-        if (lbCounter) {
-          lbCounter.textContent = `${String(curIdx + 1).padStart(2, '0')} / ${String(items.length).padStart(2, '0')}`;
+        if (stageTrigger) {
+          stageTrigger.dataset.workOpenLb = String(next);
+          stageTrigger.setAttribute('aria-label', `放大查看：${frame.caption}`);
+        }
+        if (stageBadge) {
+          stageBadge.textContent = cntStr;
+        }
+        if (exifIdx) {
+          exifIdx.textContent = cntStr;
+        }
+        if (exifCaption) {
+          exifCaption.textContent = frame.shortCaption;
+        }
+        if (exifRoll) {
+          if (frame.rollLabel) {
+            exifRoll.textContent = frame.rollLabel;
+            exifRoll.hidden = false;
+          } else {
+            exifRoll.textContent = '';
+            exifRoll.hidden = true;
+          }
+        }
+        renderExifList(exifBar, frame.exifItems, 'work-exif-item');
+
+        for (const btn of stripBtns) {
+          const isMatch = Number(btn.dataset.workSelect) === next;
+          if (btn.classList.contains('work-strip-item')) {
+            btn.classList.toggle('is-active', isMatch);
+            btn.setAttribute('aria-selected', isMatch ? 'true' : 'false');
+            if (isMatch && opts?.scrollStrip) {
+              btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+            }
+          }
+        }
+        for (const card of frameCards) {
+          card.classList.toggle('is-active', Number(card.dataset.frameIndex) === next);
         }
       };
 
-      const open = (idx: number) => {
-        curIdx = idx;
-        update();
+      const updateLightbox = (idx: number) => {
+        const frame = frames[idx];
+        if (!frame) return;
+        if (lbImg) {
+          lbImg.src = frame.stageSrc;
+          lbImg.alt = frame.alt;
+        }
+        if (lbCounter) lbCounter.textContent = formatCounter(idx);
+        if (lbCaption) lbCaption.textContent = frame.caption;
+        if (lbRoll) {
+          if (frame.rollLabel) {
+            lbRoll.textContent = frame.rollLabel;
+            lbRoll.hidden = false;
+          } else {
+            lbRoll.textContent = '';
+            lbRoll.hidden = true;
+          }
+        }
+        renderExifList(lbExif, frame.exifItems, 'pf-lb-exif-item');
+      };
+
+      const openLightbox = (idx: number) => {
+        selectFrame(idx, { scrollStrip: false });
+        updateLightbox(activeIdx);
         box.classList.add('active');
         document.body.style.overflow = 'hidden';
       };
 
-      const close = () => {
+      const closeLightbox = () => {
         box.classList.remove('active');
         document.body.style.overflow = '';
       };
 
-      const nav = (delta: number) => {
-        curIdx = (curIdx + delta + items.length) % items.length;
-        update();
+      const navLightbox = (delta: number) => {
+        selectFrame(activeIdx + delta, { scrollStrip: true });
+        updateLightbox(activeIdx);
       };
 
-      items.forEach((item, idx) => {
-        item.addEventListener('click', () => open(idx), { signal });
+      for (const btn of stripBtns) {
+        btn.addEventListener(
+          'click',
+          () => {
+            const idx = Number(btn.dataset.workSelect);
+            if (!Number.isNaN(idx)) {
+              selectFrame(idx, { scrollStrip: true });
+            }
+          },
+          { signal },
+        );
+      }
+
+      document
+        .querySelectorAll<HTMLElement>('[data-work-stage-step]')
+        .forEach((btn) =>
+          btn.addEventListener(
+            'click',
+            () => {
+              const delta = Number(btn.dataset.workStageStep || 0);
+              selectFrame(activeIdx + delta, { scrollStrip: true });
+            },
+            { signal },
+          ),
+        );
+
+      document.querySelectorAll<HTMLElement>('[data-work-open-lb]').forEach((el) => {
+        el.addEventListener(
+          'click',
+          () => {
+            const idx = Number(el.dataset.workOpenLb);
+            openLightbox(Number.isNaN(idx) ? activeIdx : idx);
+          },
+          { signal },
+        );
       });
-      document.getElementById('work-lb-close')?.addEventListener('click', close, { signal });
-      document.getElementById('work-lb-prev')?.addEventListener('click', () => nav(-1), { signal });
-      document.getElementById('work-lb-next')?.addEventListener('click', () => nav(1), { signal });
+
+      for (const fbtn of filterBtns) {
+        fbtn.addEventListener(
+          'click',
+          () => {
+            const filterKey = fbtn.dataset.rollFilter || 'all';
+            for (const other of filterBtns) {
+              const on = other === fbtn;
+              other.classList.toggle('is-active', on);
+              other.setAttribute('aria-pressed', on ? 'true' : 'false');
+            }
+            let shown = 0;
+            let firstVisible = -1;
+            let activeVisible = false;
+            for (const card of frameCards) {
+              const match = filterKey === 'all' || card.dataset.rollGroup === filterKey;
+              card.hidden = !match;
+              if (match) {
+                shown++;
+                const fIdx = Number(card.dataset.frameIndex);
+                if (firstVisible < 0) firstVisible = fIdx;
+                if (fIdx === activeIdx) activeVisible = true;
+              }
+            }
+            if (galleryCount) {
+              galleryCount.textContent =
+                filterKey === 'all' ? `共 ${frames.length} 帧` : `显示 ${shown} / ${frames.length} 帧`;
+            }
+            if (!activeVisible && firstVisible >= 0) {
+              selectFrame(firstVisible, { scrollStrip: true });
+            }
+          },
+          { signal },
+        );
+      }
+
+      document.getElementById('work-lb-close')?.addEventListener('click', closeLightbox, { signal });
+      document
+        .getElementById('work-lb-prev')
+        ?.addEventListener('click', () => navLightbox(-1), { signal });
+      document
+        .getElementById('work-lb-next')
+        ?.addEventListener('click', () => navLightbox(1), { signal });
+
       box.addEventListener(
         'click',
         (e) => {
-          if (e.target === box) close();
+          if (e.target === box) closeLightbox();
         },
         { signal },
       );
+
       document.addEventListener(
         'keydown',
         (e) => {
-          if (!box.classList.contains('active')) return;
-          if (e.key === 'Escape') close();
-          if (items.length > 1 && e.key === 'ArrowLeft') nav(-1);
-          if (items.length > 1 && e.key === 'ArrowRight') nav(1);
+          if (e.altKey || e.ctrlKey || e.metaKey) return;
+          if (box.classList.contains('active')) {
+            if (e.key === 'Escape') closeLightbox();
+            if (frames.length > 1 && e.key === 'ArrowLeft') navLightbox(-1);
+            if (frames.length > 1 && e.key === 'ArrowRight') navLightbox(1);
+            return;
+          }
+          if (
+            frames.length > 1 &&
+            stageWrap &&
+            document.activeElement &&
+            stageWrap.contains(document.activeElement)
+          ) {
+            if (e.key === 'ArrowLeft') {
+              e.preventDefault();
+              selectFrame(activeIdx - 1, { scrollStrip: true });
+            } else if (e.key === 'ArrowRight') {
+              e.preventDefault();
+              selectFrame(activeIdx + 1, { scrollStrip: true });
+            }
+          }
         },
         { signal },
+      );
+
+      let touchStart: Touch | undefined;
+      box.addEventListener(
+        'touchstart',
+        (e) => {
+          touchStart = e.touches.length === 1 ? e.touches[0] : undefined;
+        },
+        { signal, passive: true },
+      );
+      box.addEventListener(
+        'touchend',
+        (e) => {
+          if (!touchStart || frames.length < 2) return;
+          const dx = e.changedTouches[0].clientX - touchStart.clientX;
+          const dy = e.changedTouches[0].clientY - touchStart.clientY;
+          touchStart = undefined;
+          if (Math.abs(dx) > Math.max(45, Math.abs(dy) * 1.5)) {
+            navLightbox(dx < 0 ? 1 : -1);
+          }
+        },
+        { signal, passive: true },
       );
 
       cleanupWorkLightbox = () => {

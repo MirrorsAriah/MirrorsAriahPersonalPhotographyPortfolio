@@ -9,6 +9,15 @@ export interface WorkExif {
   iso?: string | number;
 }
 
+export interface WorkPhotoMeta {
+  src?: string;
+  caption?: string;
+  roll?: string;
+  location?: string;
+  date?: string;
+  exif?: WorkExif;
+}
+
 export interface WorkData {
   title: string;
   description: string;
@@ -17,6 +26,7 @@ export interface WorkData {
   tech: string[];
   location?: string;
   exif?: WorkExif;
+  photoMeta?: WorkPhotoMeta[];
   order?: number;
   publishDate: string;
   link?: string;
@@ -72,45 +82,104 @@ export function parseWorkMarkdown(raw: string): ParsedWorkFile {
   };
   const exif: WorkExif = {};
   let hasExif = false;
+  const photoMeta: WorkPhotoMeta[] = [];
+  let currentMeta: WorkPhotoMeta | null = null;
+  let metaExifIndent = -1;
   let currentKey: string | null = null;
+
+  const allowedExifKeys = new Set([
+    'camera',
+    'lens',
+    'filmStock',
+    'format',
+    'focalLength',
+    'aperture',
+    'shutter',
+    'iso',
+  ]);
+
+  const applyExifField = (targetExif: WorkExif, subKeyRaw: string, subVal: string): boolean => {
+    if (!subVal || !allowedExifKeys.has(subKeyRaw)) return false;
+    const subKey = subKeyRaw as keyof WorkExif;
+    if (subKey === 'iso') {
+      const num = Number(subVal);
+      targetExif.iso = Number.isFinite(num) && /^\d+$/.test(subVal) ? num : subVal;
+    } else {
+      targetExif[subKey] = subVal;
+    }
+    return true;
+  };
 
   for (const line of fmText.split('\n')) {
     if (!line.trim() || line.trim().startsWith('#')) continue;
 
-    // 列表项：  - value
-    const listMatch = line.match(/^\s+-\s+(.*)$/);
-    if (listMatch && (currentKey === 'tech' || currentKey === 'gallery')) {
-      const item = unquoteScalar(listMatch[1]);
-      if (item) {
-        data[currentKey].push(item);
+    // 列表项：  - value 或 photoMeta 中的   - src: '...'
+    const listMatch = line.match(/^(\s+)-\s+(.*)$/);
+    if (listMatch) {
+      if (currentKey === 'tech' || currentKey === 'gallery') {
+        const item = unquoteScalar(listMatch[2]);
+        if (item) {
+          data[currentKey].push(item);
+        }
+        continue;
+      }
+      if (currentKey === 'photoMeta') {
+        metaExifIndent = -1;
+        currentMeta = {};
+        photoMeta.push(currentMeta);
+        const inlineKv = listMatch[2].match(/^([a-zA-Z0-9_]+):\s*(.*)$/);
+        if (inlineKv) {
+          const ik = inlineKv[1];
+          const iv = inlineKv[2].trim();
+          if (ik === 'exif') {
+            metaExifIndent = listMatch[1].length + 2;
+            currentMeta.exif = {};
+          } else if (iv) {
+            const val = unquoteScalar(iv);
+            if (ik === 'src' || ik === 'caption' || ik === 'roll' || ik === 'location' || ik === 'date') {
+              currentMeta[ik] = val;
+            }
+          }
+        }
+        continue;
+      }
+    }
+
+    // photoMeta 子字段 / 嵌套 exif
+    const nestedMatch = line.match(/^(\s{2,})([a-zA-Z0-9_]+):\s*(.*)$/);
+    if (nestedMatch && currentKey === 'photoMeta' && currentMeta) {
+      const indent = nestedMatch[1].length;
+      const subKeyRaw = nestedMatch[2];
+      const rawSubVal = nestedMatch[3].trim();
+      if (metaExifIndent >= 0 && indent > metaExifIndent && currentMeta.exif) {
+        if (rawSubVal) {
+          applyExifField(currentMeta.exif, subKeyRaw, unquoteScalar(rawSubVal));
+        }
+        continue;
+      }
+      metaExifIndent = -1;
+      if (subKeyRaw === 'exif') {
+        metaExifIndent = indent;
+        currentMeta.exif ??= {};
+      } else if (
+        rawSubVal &&
+        (subKeyRaw === 'src' ||
+          subKeyRaw === 'caption' ||
+          subKeyRaw === 'roll' ||
+          subKeyRaw === 'location' ||
+          subKeyRaw === 'date')
+      ) {
+        currentMeta[subKeyRaw] = unquoteScalar(rawSubVal);
       }
       continue;
     }
 
     // exif 子字段：  camera: '...'
-    const nestedMatch = line.match(/^\s{2,}([a-zA-Z0-9_]+):\s*(.*)$/);
     if (nestedMatch && currentKey === 'exif') {
-      const subKeyRaw = nestedMatch[1];
-      const subVal = unquoteScalar(nestedMatch[2]);
-      const allowedExifKeys = new Set([
-        'camera',
-        'lens',
-        'filmStock',
-        'format',
-        'focalLength',
-        'aperture',
-        'shutter',
-        'iso',
-      ]);
-      if (subVal && allowedExifKeys.has(subKeyRaw)) {
-        const subKey = subKeyRaw as keyof WorkExif;
+      const subKeyRaw = nestedMatch[2];
+      const subVal = unquoteScalar(nestedMatch[3]);
+      if (applyExifField(exif, subKeyRaw, subVal)) {
         hasExif = true;
-        if (subKey === 'iso') {
-          const num = Number(subVal);
-          exif.iso = Number.isFinite(num) && /^\d+$/.test(subVal) ? num : subVal;
-        } else {
-          exif[subKey] = subVal;
-        }
       }
       continue;
     }
@@ -120,9 +189,14 @@ export function parseWorkMarkdown(raw: string): ParsedWorkFile {
     const key = kvMatch[1];
     const rawVal = kvMatch[2].trim();
     currentKey = key;
+    currentMeta = null;
+    metaExifIndent = -1;
 
     if ((key === 'tech' || key === 'gallery') && rawVal === '[]') {
       data[key] = [];
+      continue;
+    }
+    if (key === 'photoMeta' && rawVal === '[]') {
       continue;
     }
     if (!rawVal) continue;
@@ -162,6 +236,22 @@ export function parseWorkMarkdown(raw: string): ParsedWorkFile {
 
   if (hasExif) {
     data.exif = exif;
+  }
+
+  const cleanedMeta = photoMeta
+    .map((m) => {
+      const out: WorkPhotoMeta = {};
+      if (m.src?.trim()) out.src = m.src.trim();
+      if (m.caption?.trim()) out.caption = m.caption.trim();
+      if (m.roll?.trim()) out.roll = m.roll.trim();
+      if (m.location?.trim()) out.location = m.location.trim();
+      if (m.date?.trim()) out.date = m.date.trim();
+      if (m.exif && Object.keys(m.exif).length > 0) out.exif = m.exif;
+      return out;
+    })
+    .filter((m) => Object.keys(m).length > 0);
+  if (cleanedMeta.length > 0) {
+    data.photoMeta = cleanedMeta;
   }
 
   return { data, body };
@@ -219,6 +309,61 @@ export function serializeWorkMarkdown(input: { data: WorkData; body?: string }):
           lines.push(`  iso: ${Math.round(v)}`);
         } else {
           lines.push(`  ${k}: ${yamlQuote(String(v))}`);
+        }
+      }
+    }
+  }
+
+  if (Array.isArray(data.photoMeta) && data.photoMeta.length > 0) {
+    const validMeta = data.photoMeta.filter(
+      (m) =>
+        m &&
+        (m.src?.trim() ||
+          m.caption?.trim() ||
+          m.roll?.trim() ||
+          m.location?.trim() ||
+          m.date?.trim() ||
+          (m.exif && Object.values(m.exif).some((v) => v !== undefined && String(v).trim() !== ''))),
+    );
+    if (validMeta.length > 0) {
+      lines.push('photoMeta:');
+      for (const m of validMeta) {
+        let opened = false;
+        const pushMetaScalar = (k: string, v: string | undefined, unquoted = false) => {
+          const s = v?.trim();
+          if (!s) return;
+          const prefix = opened ? '    ' : '  - ';
+          opened = true;
+          lines.push(`${prefix}${k}: ${unquoted ? s : yamlQuote(s)}`);
+        };
+        pushMetaScalar('src', m.src, true);
+        pushMetaScalar('caption', m.caption);
+        pushMetaScalar('roll', m.roll);
+        pushMetaScalar('location', m.location);
+        pushMetaScalar('date', m.date);
+        if (m.exif) {
+          const exEntries: [keyof WorkExif, string | number | undefined][] = [
+            ['camera', m.exif.camera],
+            ['lens', m.exif.lens],
+            ['filmStock', m.exif.filmStock],
+            ['format', m.exif.format],
+            ['focalLength', m.exif.focalLength],
+            ['aperture', m.exif.aperture],
+            ['shutter', m.exif.shutter],
+            ['iso', m.exif.iso],
+          ];
+          const nonEmptyEx = exEntries.filter(([, v]) => v !== undefined && String(v).trim() !== '');
+          if (nonEmptyEx.length > 0) {
+            lines.push(`${opened ? '    ' : '  - '}exif:`);
+            opened = true;
+            for (const [k, v] of nonEmptyEx) {
+              if (k === 'iso' && typeof v === 'number' && Number.isFinite(v)) {
+                lines.push(`      iso: ${Math.round(v)}`);
+              } else {
+                lines.push(`      ${k}: ${yamlQuote(String(v))}`);
+              }
+            }
+          }
         }
       }
     }

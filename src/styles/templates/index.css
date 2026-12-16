@@ -14,7 +14,12 @@ html.is-style-switching .site-footer,
 html.is-style-switching .work-card,
 html.is-style-switching .pf-card,
 html.is-style-switching .pf-marquee,
-html.is-style-switching .work-exif-bar {
+html.is-style-switching .work-exif-bar,
+html.is-style-switching .work-exif-head,
+html.is-style-switching .work-series-rolls,
+html.is-style-switching .work-frame-card,
+html.is-style-switching .work-strip-item,
+html.is-style-switching .work-roll-filter {
   transition:
     background-color 220ms ease,
     color 220ms ease,
@@ -29,7 +34,12 @@ html.is-style-switching .work-exif-bar {
   html.is-style-switching .work-card,
   html.is-style-switching .pf-card,
   html.is-style-switching .pf-marquee,
-  html.is-style-switching .work-exif-bar {
+  html.is-style-switching .work-exif-bar,
+  html.is-style-switching .work-exif-head,
+  html.is-style-switching .work-series-rolls,
+  html.is-style-switching .work-frame-card,
+  html.is-style-switching .work-strip-item,
+  html.is-style-switching .work-roll-filter {
     transition: none;
   }
 }

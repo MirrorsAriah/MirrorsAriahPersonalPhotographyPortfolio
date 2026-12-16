@@ -682,6 +682,36 @@
   box-shadow: none;
 }
 
+:root[data-style='optical-glass'] .work-strip-item {
+  border-radius: 16px;
+  border: 1px solid var(--og-stroke);
+  background: var(--og-glass);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: var(--og-shadow);
+}
+
+:root[data-style='optical-glass'] .work-strip-item img {
+  border-radius: 11px;
+}
+
+:root[data-style='optical-glass'] .work-strip-item.is-active {
+  border-color: var(--color-accent);
+  box-shadow:
+    0 0 0 1px var(--color-accent),
+    var(--og-shadow-hover);
+}
+
+:root[data-style='optical-glass'] .work-exif-head,
+:root[data-style='optical-glass'] .work-series-rolls {
+  border-radius: 18px;
+  border: 1px solid var(--og-stroke);
+  background: var(--og-glass);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  box-shadow: var(--og-shadow);
+}
+
 :root[data-style='optical-glass'] .work-exif-bar {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
@@ -701,18 +731,51 @@
   box-shadow: var(--og-shadow);
 }
 
-:root[data-style='optical-glass'] .work-gallery-item {
+:root[data-style='optical-glass'] .work-series-roll-btn,
+:root[data-style='optical-glass'] .work-roll-filter {
+  border: 1px solid var(--og-stroke);
+  background: var(--og-glass-strong);
+  backdrop-filter: blur(12px);
+}
+
+:root[data-style='optical-glass'] .work-roll-filter.is-active {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  border-color: var(--color-accent);
+}
+
+:root[data-style='optical-glass'] .work-frame-card {
   padding: 0.6rem;
-  border-radius: 22px;
+  border-radius: 24px;
   border: 1px solid var(--og-stroke);
   background: var(--og-glass);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
   box-shadow: var(--og-shadow);
 }
 
+:root[data-style='optical-glass'] .work-frame-card.is-active {
+  border-color: var(--color-accent);
+  box-shadow:
+    0 0 0 1px var(--color-accent),
+    var(--og-shadow-hover);
+}
+
+:root[data-style='optical-glass'] .work-gallery-item {
+  padding: 0;
+  border-radius: 17px;
+  border: 0;
+  background: transparent;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+
 :root[data-style='optical-glass'] .work-gallery-item img {
-  border-radius: 16px;
+  border-radius: 17px;
+}
+
+:root[data-style='optical-glass'] .work-frame-meta {
+  padding: 0.85rem 0.5rem 0.4rem;
 }
 
 /* ===== 14. 博客索引、标签页、博文阅读与评论 ===== */

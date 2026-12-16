@@ -684,6 +684,23 @@
   border: 1px solid var(--color-line);
 }
 
+:root[data-style='wabi-paper'] .work-strip-item {
+  border-radius: 2px;
+  background: var(--wp-mat);
+  border: 1px solid var(--wp-mat-border);
+}
+
+:root[data-style='wabi-paper'] .work-strip-item.is-active {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 1px var(--color-accent);
+}
+
+:root[data-style='wabi-paper'] .work-exif-head {
+  border-radius: 2px;
+  border: 1px solid var(--wp-mat-border);
+  background: var(--wp-mat);
+}
+
 :root[data-style='wabi-paper'] .work-exif-bar {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
@@ -701,7 +718,8 @@
   border-left: 1px solid var(--color-line);
 }
 
-:root[data-style='wabi-paper'] .work-exif-item dt {
+:root[data-style='wabi-paper'] .work-exif-item dt,
+:root[data-style='wabi-paper'] .work-frame-spec dt {
   color: var(--wp-moss);
   letter-spacing: 0.18em;
 }
@@ -711,11 +729,25 @@
   font-weight: 500;
 }
 
+:root[data-style='wabi-paper'] .work-series-rolls,
+:root[data-style='wabi-paper'] .work-series-roll-btn,
+:root[data-style='wabi-paper'] .work-roll-filter {
+  border-radius: 2px;
+  border: 1px solid var(--wp-mat-border);
+  background: var(--wp-mat);
+}
+
+:root[data-style='wabi-paper'] .work-roll-filter.is-active {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  border-color: var(--color-accent);
+}
+
 :root[data-style='wabi-paper'] .work-gallery-grid {
   gap: 1.75rem;
 }
 
-:root[data-style='wabi-paper'] .work-gallery-item {
+:root[data-style='wabi-paper'] .work-frame-card {
   padding: 0.75rem;
   border-radius: 2px;
   border: 1px solid var(--wp-mat-border);
@@ -723,8 +755,27 @@
   box-shadow: var(--wp-mat-shadow);
 }
 
-:root[data-style='wabi-paper'] .work-gallery-item img {
+:root[data-style='wabi-paper'] .work-frame-card.is-active {
+  border-color: var(--color-accent);
+  box-shadow:
+    0 0 0 1px var(--color-accent),
+    var(--wp-mat-shadow);
+}
+
+:root[data-style='wabi-paper'] .work-gallery-item {
+  padding: 0;
+  border-radius: 0;
   border: 1px solid var(--color-line);
+  background: transparent;
+  box-shadow: none;
+}
+
+:root[data-style='wabi-paper'] .work-gallery-item img {
+  border: 0;
+}
+
+:root[data-style='wabi-paper'] .work-frame-meta {
+  padding: 0.85rem 0.25rem 0.2rem;
 }
 
 /* ===== 13. 博客索引、标签页、博文阅读与评论 ===== */

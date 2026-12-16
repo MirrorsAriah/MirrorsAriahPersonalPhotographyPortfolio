@@ -522,6 +522,26 @@
   gap: 0.35rem;
 }
 
+.adm-photo-meta-details {
+  border: 0;
+  border-top: var(--hairline);
+  border-radius: 0;
+}
+
+.adm-photo-meta-details > summary {
+  padding: 0.45rem 0.65rem;
+  font-size: 0.72rem;
+  color: var(--color-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.adm-photo-meta-details .adm-details-body {
+  padding: 0.65rem;
+  gap: 0.55rem;
+}
+
 /* ===== 发布栏 ===== */
 .adm-publish-bar {
   margin-top: 1.5rem;
